@@ -3,49 +3,90 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Admin — Nonprofit Demo</title>
+  <title>Owner dashboard — Nonprofit Demo</title>
   <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
   <link href="/css/styles.css" rel="stylesheet" />
   <link href="/css/fonts.css" rel="stylesheet" />
   <link href="/css/app.css" rel="stylesheet" />
 </head>
-<body>
-  <header class="topbar">
-    <span class="brand">Admin</span>
-    <span class="pill demo-badge" data-admin-demo hidden>Demo</span>
+<body class="admin">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="/" data-site-name>Organization</a>
+    <span class="pill demo-badge" data-admin-demo hidden>Demo dashboard</span>
+    <nav><a href="/">View site</a></nav>
     <button class="btn ghost small" type="button" data-admin-signout>Sign out</button>
   </header>
 
-  <main class="admin-shell">
+  <main id="main" class="container">
+    <section data-admin-boot aria-hidden="true">
+      <p class="sr-only" role="status">Loading dashboard…</p>
+    </section>
+
     <section data-admin-signin hidden>
+      <p class="eyebrow">Owner dashboard</p>
       <h1>Sign in</h1>
       <p class="muted">Owner or editor access. Use the account issued for this site.</p>
       <div class="error" data-auth-error hidden role="alert"></div>
       <form data-admin-form class="card narrow">
         <label>Email<input name="email" type="email" required autocomplete="username" /></label>
         <label>Password<input name="password" type="password" required autocomplete="current-password" /></label>
-        <button class="btn" type="submit">Sign in</button>
+        <div class="actions">
+          <button class="btn" type="submit">Sign in</button>
+          <button class="btn ghost" type="button" data-show-signup>New editor? Create an account</button>
+        </div>
       </form>
+      <form data-signup-form class="card narrow" hidden>
+        <h2>Create your account</h2>
+        <p class="small muted">Use the email address your site owner invited.</p>
+        <label>Email<input name="email" type="email" required autocomplete="username" /></label>
+        <label>Password<input name="password" type="password" required minlength="6" autocomplete="new-password" /></label>
+        <div class="actions">
+          <button class="btn" type="submit">Create account</button>
+          <button class="btn ghost" type="button" data-show-signin>Back to sign in</button>
+        </div>
+      </form>
+    </section>
+
+    <section data-admin-join hidden>
+      <p class="eyebrow">One more step</p>
+      <h1>Join this site</h1>
+      <p class="muted">Enter the invite code your site owner gave you. Your access is pending until they approve it.</p>
+      <div class="error" data-join-error hidden role="alert"></div>
+      <form data-join-form class="card narrow">
+        <label>Email<input name="email" type="email" required readonly /></label>
+        <label>Invite code<input name="code" type="text" required autocomplete="off" minlength="16" /></label>
+        <div class="actions"><button class="btn" type="submit">Request access</button></div>
+      </form>
+    </section>
+
+    <section data-admin-pending hidden>
+      <p class="eyebrow">Pending</p>
+      <h1>Waiting for approval</h1>
+      <p class="muted">Your request is waiting for the site owner to approve it. Sign out and back in once they have.</p>
+      <button class="btn ghost" type="button" data-admin-signout>Sign out</button>
     </section>
 
     <section data-admin-denied hidden>
       <h1>Not authorized</h1>
-      <p>This account does not have access. Ask the site owner to add you, then sign out and back in.</p>
+      <p>This account does not have access. Ask the site owner to invite you, then sign out and back in.</p>
       <button class="btn ghost" type="button" data-admin-signout>Sign out</button>
     </section>
 
     <section data-admin-dashboard hidden>
-      <nav class="admin-tabs" role="tablist">
-        <button type="button" class="admin-tab active" data-admin-tab="listings" role="tab" aria-selected="true">Listings</button>
-        <button type="button" class="admin-tab" data-admin-tab="settings" role="tab" aria-selected="false" data-owner-only>Settings</button>
-        <button type="button" class="admin-tab" data-admin-tab="admins" role="tab" aria-selected="false" data-owner-only>Admins</button>
-      </nav>
+      <div class="admin-dashboard__head">
+        <p class="eyebrow">Owner dashboard</p>
+        <h1 data-admin-view-title>Listings</h1>
+        <nav class="admin-tabs" role="tablist" aria-label="Dashboard sections">
+          <button type="button" class="admin-tab active" data-admin-tab="listings" role="tab" aria-selected="true">Listings</button>
+          <button type="button" class="admin-tab" data-admin-tab="settings" role="tab" aria-selected="false" data-owner-only>Settings</button>
+          <button type="button" class="admin-tab" data-admin-tab="admins" role="tab" aria-selected="false" data-owner-only>Admins</button>
+        </nav>
+      </div>
 
       <section class="admin-view" data-admin-view="listings" role="tabpanel">
-        <div data-listing-new-row>
-          <button type="button" class="btn" data-listing-new>Add listing</button>
-        </div>
+        <div data-listing-new-row><button type="button" class="btn" data-listing-new>Add listing</button></div>
         <form data-listing-form class="card" hidden>
           <h2 data-listing-form-title>New listing</h2>
           <div class="form-grid" data-listing-fields></div>
@@ -70,6 +111,7 @@
       <section class="admin-view" data-admin-view="admins" role="tabpanel" data-owner-only hidden>
         <form data-invite-form class="card narrow">
           <h2>Invite an editor</h2>
+          <p class="small muted">Create a one-time code, then give it to the editor. They sign in, enter it, and appear below for your approval.</p>
           <label>Email<input name="email" id="invite-email" type="email" required /></label>
           <button type="submit" class="btn">Create invite code</button>
           <div data-invite-result hidden>

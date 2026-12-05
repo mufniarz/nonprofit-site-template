@@ -1,14 +1,17 @@
 #!/usr/bin/env node
-// Fail if café-only runtime dependencies leak into the Spark-only fork.
+// Fail if café-specific infrastructure leaks into the fork. (The fork is now
+// Blaze and legitimately uses Cloud Functions + Storage, so generic Firebase
+// feature names are allowed; café project ids / URLs are not.)
 import { readdirSync, statSync, readFileSync } from "node:fs";
 import { join, extname } from "node:path";
 
 const ROOT = process.cwd();
 // Character-class obfuscation keeps this file from matching its own patterns.
 const PATTERNS = [
-  /firebase-function[s]/i,
-  /cloudfunction[s]\.net/i,
+  /display-cafesho[p]/i,
+  /cafesho[p]-demo/i,
   /firebasestorag[e]\.googleapis\.com/i,
+  /-cafesho[p]\.cloudfunctions\.net/i,
 ];
 const SKIP_DIRS = new Set(["node_modules", ".git", ".pnpm-store", ".npm-cache", "test-results"]);
 const SKIP_EXTS = new Set([".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".ico", ".lock", ".woff", ".woff2", ".ttf", ".pdf"]);

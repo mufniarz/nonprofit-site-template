@@ -43,8 +43,13 @@ export function filterItems(pack, state, items) {
 }
 export function cardHtml(pack, item) {
   const subtitle = pack.card?.subtitleField ? item[pack.card.subtitleField] : "";
+  const photos = Array.isArray(item.photos) ? item.photos.filter((p) => p && p.url) : [];
+  const photo = photos[0]
+    ? `<img class="catalogue-card__photo" src="${escapeHtml(photos[0].url)}" alt="${escapeHtml(photos[0].alt || item.title || "")}" loading="lazy" />`
+    : "";
   return [
     `<article class="catalogue-card" data-id="${escapeHtml(item.id)}">`,
+    photo,
     `  <span class="catalogue-card__badge">${escapeHtml(statusLabel(pack, item.status))}</span>`,
     `  <h3 class="catalogue-card__title">${escapeHtml(item.title)}</h3>`,
     subtitle ? `  <p class="catalogue-card__subtitle">${escapeHtml(subtitle)}</p>` : "",

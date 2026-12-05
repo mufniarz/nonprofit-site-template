@@ -1,12 +1,13 @@
 // Schema-driven, Spark-only admin dashboard: Listings / Settings / Admins.
 // Adminship = the admins/{uid} doc (no custom claims, no Cloud Functions).
-import { db, auth } from "./firebase-init.js";
+import { db, auth, storage } from "./firebase-init.js";
 import {
-  onAuthStateChanged, signInWithEmailAndPassword, signOut,
+  onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut,
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
 import {
   doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
+import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-storage.js";
 import { PACK } from "./pack.js";
 import { escapeHtml } from "./catalogue.js";
 import { listingFormHtml, privateFormHtml, listingRowHtml } from "./admin-form.js";
@@ -21,10 +22,17 @@ const $$ = (sel) => document.querySelectorAll(sel);
 const isAdmin = () => state.adminDoc && state.adminDoc.pending !== true && state.adminDoc.disabled !== true;
 const isOwner = () => isAdmin() && state.adminDoc.role === "owner";
 
-function show(section) { ["signin", "denied", "dashboard"].forEach((s) => $(`[data-admin-${s}]`).hidden = s !== section); }
+function show(section) {
+  ["boot", "signin", "join", "pending", "denied", "dashboard"].forEach((s) => {
+    const el = $(`[data-admin-${s}]`);
+    if (el) el.hidden = s !== section;
+  });
+}
 
 function setView(view) {
   state.view = view;
+  const title = $("[data-admin-view-title]");
+  if (title) title.textContent = view.charAt(0).toUpperCase() + view.slice(1);
   $$("[data-admin-view]").forEach((el) => { el.hidden = el.getAttribute("data-admin-view") !== view; });
   $$("[data-admin-tab]").forEach((el) => {
     const on = el.getAttribute("data-admin-tab") === view;
@@ -161,6 +169,55 @@ async function approveAdmin(uid) {
   });
 }
 
+async function uploadListingPhoto(input) {
+  const file = input.files && input.files[0];
+  input.value = "";
+  const status = $("[data-photo-status]");
+  if (!file) return;
+  if (!file.type.startsWith("image/")) { if (status) status.textContent = "Choose an image file."; return; }
+  if (file.size > 5 * 1024 * 1024) { if (status) status.textContent = "That image is too large (max 5 MB)."; return; }
+  if (status) status.textContent = "Uploading…";
+  try {
+    const id = state.editingId || "new-" + Date.now();
+    const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+    const imageRef = ref(storage, `listings/${id}/${Date.now()}.${ext}`);
+    await uploadBytes(imageRef, file, { contentType: file.type });
+    const url = await getDownloadURL(imageRef);
+    const ta = $("#f-photos");
+    if (ta) ta.value = (ta.value ? ta.value.trim() + "\n" : "") + url;
+    if (status) status.textContent = "Photo uploaded. Save the listing to publish it.";
+  } catch (err) {
+    if (status) status.textContent = "Upload failed: " + (err && err.message ? err.message : "unknown error");
+  }
+}
+
+async function signUp(event) {
+  event.preventDefault();
+  const v = formValues(event.target);
+  const errEl = $("[data-auth-error]");
+  try {
+    await createUserWithEmailAndPassword(auth, v.email, v.password);
+    if (errEl) errEl.hidden = true;
+  } catch (err) {
+    if (errEl) { errEl.textContent = err?.message || "Could not create account."; errEl.hidden = false; }
+  }
+}
+
+async function joinWithCode(event) {
+  event.preventDefault();
+  const v = formValues(event.target);
+  const errEl = $("[data-join-error]");
+  try {
+    await setDoc(doc(db, "admins", state.user.uid), {
+      email: state.user.email || v.email, role: "editor", pending: true, disabled: false,
+      addedAt: serverTimestamp(), inviteCode: String(v.code || "").trim(),
+    });
+    show("pending");
+  } catch (err) {
+    if (errEl) { errEl.textContent = err?.message || "Could not join. Check the invite code and try again."; errEl.hidden = false; }
+  }
+}
+
 async function toggleDisable(x) {
   if (x.disabled) await updateDoc(doc(db, "admins", x.id), { disabled: false, enabledBy: state.user.uid, enabledAt: serverTimestamp() });
   else await updateDoc(doc(db, "admins", x.id), { disabled: true, disabledBy: state.user.uid, disabledAt: serverTimestamp() });
@@ -172,6 +229,18 @@ function start() {
     const v = formValues(event.target);
     try { await signInWithEmailAndPassword(auth, v.email, v.password); }
     catch (err) { const el = $("[data-auth-error]"); el.textContent = err?.message || "Sign-in failed."; el.hidden = false; }
+  });
+  $("[data-show-signup]")?.addEventListener("click", () => {
+    $("[data-admin-form]").hidden = true; $("[data-signup-form]").hidden = false;
+  });
+  $("[data-show-signin]")?.addEventListener("click", () => {
+    $("[data-signup-form]").hidden = true; $("[data-admin-form]").hidden = false;
+  });
+  $("[data-signup-form]")?.addEventListener("submit", signUp);
+  $("[data-join-form]")?.addEventListener("submit", joinWithCode);
+  document.addEventListener("change", (event) => {
+    const input = event.target.closest("[data-listing-photo-upload]");
+    if (input) uploadListingPhoto(input);
   });
   $$("[data-admin-signout]").forEach((el) => el.addEventListener("click", () => signOut(auth)));
   $$("[data-admin-tab]").forEach((el) => el.addEventListener("click", () => setView(el.getAttribute("data-admin-tab"))));
@@ -198,7 +267,14 @@ function start() {
     if (!user) { show("signin"); return; }
     const snap = await getDoc(doc(db, "admins", user.uid));
     state.adminDoc = snap.exists() ? snap.data() : null;
-    if (!isAdmin()) { show("denied"); return; }
+    if (!state.adminDoc) {
+      const emailInput = $("[data-join-form] [name=email]");
+      if (emailInput) emailInput.value = user.email || "";
+      show("join");
+      return;
+    }
+    if (state.adminDoc.pending === true) { show("pending"); return; }
+    if (state.adminDoc.disabled === true || !isAdmin()) { show("denied"); return; }
     show("dashboard");
     setView("listings");
     wireData();

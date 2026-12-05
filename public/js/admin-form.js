@@ -38,6 +38,7 @@ export function listingFormHtml(pack, item = {}) {
     `<label for="f-description">Description</label><textarea id="f-description" name="description" maxlength="2000">${escapeHtml(item.description || '')}</textarea>`,
     `<label for="f-status">Status</label><select id="f-status" name="status">${statusOpts}</select>`,
     publicFields,
+    `<label for="f-photo-file">Upload a photo (JPEG/PNG/WebP, under 5 MB)</label><input type="file" id="f-photo-file" accept="image/jpeg,image/png,image/webp" data-listing-photo-upload /><p class="small muted" data-photo-status></p>`,
     `<label for="f-photos">Photo URLs (one per line, https)</label><textarea id="f-photos" name="photos">${escapeHtml(photoUrls)}</textarea>`,
   ].filter(Boolean).join('\n');
 }
