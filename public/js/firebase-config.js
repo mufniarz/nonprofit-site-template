@@ -1,11 +1,11 @@
-// Firebase web configuration for the demo. The web API key is a public identifier,
-// not a secret. Replace projectId/authDomain/apiKey/appId at demo deploy (phase 2).
+// Firebase web configuration for the nonprofit demo (display-shelter).
+// The web API key is a public identifier, not a secret.
 const demoConfig = {
-  apiKey: "AIzaSyAo2pPOh-NIYBg6SwsvwOU5-b80pbXbCg8", // replace at deploy
+  apiKey: "AIzaSyBFaVXPidGUswg5qQWngqFwLx-J2Z_5U0U",
   authDomain: "display-shelter.firebaseapp.com",
   projectId: "display-shelter",
-  messagingSenderId: "571972665800",
-  appId: "1:571972665800:web:19a23b7c8f1f13b791c0fd",
+  messagingSenderId: "793238507423",
+  appId: "1:793238507423:web:c4d7a5cd6b84fdd35ab7aa",
 };
 const productionConfig = demoConfig;
 

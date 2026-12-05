@@ -14,9 +14,11 @@ const projectId = flag("--project") || process.env.GCLOUD_PROJECT;
 const adminEmail = flag("--admin-email");
 const onEmulator = Boolean(process.env.FIRESTORE_EMULATOR_HOST);
 if (!projectId) { console.error("Pass --project <id> (or set GCLOUD_PROJECT)."); process.exit(1); }
-if (adminEmail && !onEmulator) { console.error("Refusing to create an owner outside the emulator."); process.exit(1); }
 
-initializeApp({ projectId });
+const credential = process.env.GOOGLE_ACCESS_TOKEN
+  ? { getAccessToken: async () => ({ access_token: process.env.GOOGLE_ACCESS_TOKEN, expires_in: 3600 }) }
+  : undefined;
+initializeApp({ projectId, ...(credential ? { credential } : {}) });
 const db = getFirestore();
 const auth = getAuth();
 
