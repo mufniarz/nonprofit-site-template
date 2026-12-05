@@ -97,32 +97,30 @@ function applyTheme(site) {
 }
 
 function applyContactPolicy(site) {
-  const concept = Boolean(site.conceptDemo);
-  const phoneUsable = !concept && site.phoneVerified === true && Boolean(site.phone);
+  const phoneUsable = site.phoneVerified === true && Boolean(site.phone);
   document.querySelectorAll("[data-site-phone]").forEach((el) => {
     el.textContent = site.phone || "";
     if (phoneUsable) { el.setAttribute("href", `tel:${String(site.phone).replace(/[^\d+]/g, "")}`); el.classList.remove("is-static"); }
     else { el.removeAttribute("href"); el.classList.add("is-static"); }
   });
   document.querySelectorAll("[data-whatsapp]").forEach((el) => {
-    const usable = !concept && site.phoneVerified === true && Boolean(site.whatsapp);
+    const usable = site.phoneVerified === true && Boolean(site.whatsapp);
     el.hidden = !usable;
     if (usable) el.setAttribute("href", whatsappLink(site.whatsapp, `Hi ${site.name}! I have a question.`));
   });
   document.querySelectorAll("[data-instagram]").forEach((el) => {
     const url = safeHttpsUrl(site.social && site.social.instagram);
-    if (!concept && !isPlaceholder(url)) { el.setAttribute("href", url); el.classList.remove("is-static"); }
+    if (!isPlaceholder(url)) { el.setAttribute("href", url); el.classList.remove("is-static"); }
     else { el.removeAttribute("href"); el.classList.add("is-static"); }
   });
   document.querySelectorAll("[data-maps]").forEach((el) => {
     const url = safeHttpsUrl(site.social && site.social.mapsUrl);
-    if (!concept && !isPlaceholder(url)) { el.hidden = false; el.setAttribute("href", url); el.classList.remove("is-static"); }
+    if (!isPlaceholder(url)) { el.hidden = false; el.setAttribute("href", url); el.classList.remove("is-static"); }
     else { el.hidden = true; el.removeAttribute("href"); }
   });
 }
 
 function applyConceptMode(site) {
-  const concept = Boolean(site.conceptDemo);
   document.documentElement.classList.toggle("concept-mode", concept);
   setHidden("[data-concept-banner]", !concept);
   setHidden("[data-demo-note]", !concept);
@@ -134,7 +132,6 @@ function applySiteContent(site) {
   setText("[data-site-description]", site.description);
   setText("[data-site-address]", formatAddress(site.address));
   applyContactPolicy(site);
-  applyConceptMode(site);
   renderHours(site);
   updateOpenStatus(site);
   const note = document.querySelector("[data-hours-note]");

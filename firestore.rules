@@ -18,7 +18,7 @@ service cloud.firestore {
     function validSiteConfig() {
       return request.resource.data.keys().hasOnly([
         'name','tagline','description','vertical','schemaType','phone','whatsapp',
-        'email','address','geo','hours','theme','locale','currency','social'])
+        'email','address','geo','timezone','hours','theme','locale','currency','social'])
         && request.resource.data.vertical is string
         && request.resource.data.schemaType is string;
     }
