@@ -1,0 +1,24 @@
+{
+  "vertical": "pantry",
+  "schemaType": "FoodBank",
+  "statuses": [
+    { "id": "in_stock", "label": "In stock", "public": true },
+    { "id": "low", "label": "Low stock", "public": true },
+    { "id": "out", "label": "Out of stock", "public": false },
+    { "id": "archived", "label": "Archived", "public": false }
+  ],
+  "defaultStatus": "in_stock",
+  "publicFields": [
+    { "key": "category", "label": "Category", "type": "text", "required": true, "filter": true, "card": true, "maxLength": 40 },
+    { "key": "quantity", "label": "Quantity", "type": "number", "required": true, "filter": false, "card": false },
+    { "key": "unit", "label": "Unit", "type": "text", "required": true, "filter": false, "card": true, "maxLength": 20 },
+    { "key": "pickupWindow", "label": "Pickup window", "type": "text", "required": true, "filter": false, "card": false, "maxLength": 80 },
+    { "key": "publicNotes", "label": "Notes", "type": "text", "required": true, "filter": false, "card": false, "maxLength": 200 }
+  ],
+  "privateFields": [
+    { "key": "internalNotes", "label": "Internal notes", "type": "textarea", "maxLength": 4000 }
+  ],
+  "card": { "titleField": "title", "subtitleField": "category", "badgeField": "status" },
+  "filters": ["category"],
+  "emptyState": { "title": "Stock list is empty", "body": "Check back soon for available items." }
+}
