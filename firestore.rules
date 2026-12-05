@@ -1,0 +1,61 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+
+    function validOrderTransition(from, to) {
+      return (from == 'pending' && (to == 'preparing' || to == 'completed' || to == 'cancelled'))
+        || (from == 'preparing' && (to == 'ready' || to == 'completed' || to == 'cancelled'))
+        || (from == 'ready' && to == 'completed');
+    }
+
+    // Public site configuration and operations state.
+    match /config/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Public menu; only the owner dashboard may change it.
+    match /menu/{itemId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Orders are created by Cloud Functions (Admin SDK bypasses rules).
+    match /orders/{orderId} {
+      allow read: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt', 'cancelReason', 'cancelledAt'])
+        && validOrderTransition(resource.data.status, request.resource.data.status)
+        && (request.resource.data.status != 'cancelled'
+            || (request.resource.data.cancelReason is string
+                && request.resource.data.cancelReason.size() > 0
+                && request.resource.data.cancelReason.size() <= 300));
+      allow create, delete: if false;
+    }
+
+    // Loyalty is written by Cloud Functions only; the dashboard is read-only.
+    match /loyalty/{phoneKey} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // Contact messages are written by Cloud Functions; the dashboard may mark read.
+    match /messages/{messageId} {
+      allow read: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+      allow create, delete: if false;
+    }
+
+    // Reserved for the Tier 3 employee calendar.
+    match /shifts/{shiftId} {
+      allow read, write: if isAdmin();
+    }
+
+    // loyaltyEvents and rateLimits have no rules: all client access is denied.
+  }
+}

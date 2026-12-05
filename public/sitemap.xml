@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Demo sitemap. The demo is noindexed; a client build replaces this host. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://nonprofitdemo.savvyworker.com/</loc></url>
+  <url><loc>https://nonprofitdemo.savvyworker.com/menu</loc></url>
+  <url><loc>https://nonprofitdemo.savvyworker.com/order</loc></url>
+  <url><loc>https://nonprofitdemo.savvyworker.com/contact</loc></url>
+</urlset>

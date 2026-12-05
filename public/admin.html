@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>Owner dashboard — Nonprofit Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="admin">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="concept-banner" data-concept-banner hidden role="note">
+    <span class="concept-banner__full">Demo site — a sample café. Orders are not fulfilled.</span>
+    <span class="concept-banner__short">Design concept</span>
+    <a href="/concept">Learn more →</a>
+  </div>
+
+  <header class="site-header">
+    <span class="brand">Owner dashboard</span>
+    <span class="pill demo-badge" data-admin-demo hidden>Demo dashboard — sample data</span>
+    <button class="btn ghost small" type="button" data-admin-signout>Sign out</button>
+  </header>
+
+  <main id="main" class="container">
+    <div class="error" data-admin-error hidden role="alert"></div>
+    <div class="admin-notice" data-admin-notice hidden role="status">
+      <span data-admin-notice-text></span>
+      <div class="admin-notice__actions">
+        <button type="button" class="btn ghost small" data-admin-notice-view>View orders</button>
+        <button type="button" class="btn ghost small" data-admin-notice-close>Dismiss</button>
+      </div>
+    </div>
+
+    <section class="admin-boot" data-admin-boot aria-hidden="true">
+      <div class="skeleton skeleton--eyebrow"></div>
+      <div class="skeleton skeleton--title"></div>
+      <div class="skeleton skeleton--chips"></div>
+      <div class="skeleton skeleton--card"></div>
+      <div class="skeleton skeleton--card"></div>
+      <div class="skeleton skeleton--card"></div>
+    </section>
+    <p class="sr-only" role="status">Loading dashboard…</p>
+
+    <section data-admin-signin hidden>
+      <h1>Sign in</h1>
+      <p class="muted">Owner access only. Use the account created for this shop.</p>
+      <div class="error" data-auth-error hidden role="alert"></div>
+      <form data-admin-form class="card narrow">
+        <label>Email<input name="email" type="email" required autocomplete="username" /></label>
+        <label>Password<input name="password" type="password" required autocomplete="current-password" /></label>
+        <button class="btn" type="submit">Sign in</button>
+      </form>
+    </section>
+
+    <section data-admin-denied hidden>
+      <h1>Not authorized</h1>
+      <p>This account does not have admin access. Ask your web partner to grant it, then sign out and back in.</p>
+      <button class="btn ghost" type="button" data-admin-signout>Sign out</button>
+    </section>
+
+    <section data-admin-dashboard hidden>
+      <div class="admin-dashboard__head">
+        <p class="eyebrow">Owner dashboard</p>
+        <h1 data-admin-view-title>Orders</h1>
+        <nav class="admin-tabs" role="tablist" aria-label="Dashboard sections">
+          <button type="button" class="admin-tab active" data-admin-tab="orders" role="tab" aria-selected="true">
+            Orders <span class="pill" data-orders-badge hidden></span>
+          </button>
+          <button type="button" class="admin-tab" data-admin-tab="menu" role="tab" aria-selected="false">Menu</button>
+          <button type="button" class="admin-tab" data-admin-tab="store" role="tab" aria-selected="false">Store</button>
+          <button type="button" class="admin-tab" data-admin-tab="loyalty" role="tab" aria-selected="false">Loyalty</button>
+          <button type="button" class="admin-tab" data-admin-tab="messages" role="tab" aria-selected="false">
+            Messages <span class="pill" data-messages-unread hidden></span>
+          </button>
+        </nav>
+      </div>
+
+      <section class="admin-view" data-admin-view="orders" role="tabpanel" aria-label="Orders">
+      <div class="order-toolbar">
+        <div class="chip-row" data-order-ranges>
+          <button type="button" class="chip active" data-range="today">Today</button>
+          <button type="button" class="chip" data-range="yesterday">Yesterday</button>
+          <button type="button" class="chip" data-range="week">This week</button>
+          <button type="button" class="chip" data-range="all">All</button>
+        </div>
+        <label class="order-status-filter">Status
+          <select data-order-status-filter>
+            <option value="all">All statuses</option>
+            <option value="pending">New</option>
+            <option value="preparing">Preparing</option>
+            <option value="ready">Ready</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </label>
+        <label class="order-search">Search
+          <input type="search" data-order-search placeholder="Name, phone, or order ID" />
+        </label>
+      </div>
+      <p class="small muted" data-order-limit-note hidden>Showing the latest 200 orders.</p>
+      <div data-orders class="orders">
+        <p class="empty">Loading orders…</p>
+      </div>
+      <div class="order-more-wrap">
+        <button class="btn ghost small" type="button" data-order-more hidden>Load older orders</button>
+      </div>
+      </section>
+
+      <section class="admin-view" data-admin-view="menu" role="tabpanel" aria-label="Menu" hidden>
+      <p class="muted small">Add, edit, remove, reorder, toggle sold-out, and change photos/prices. Changes go live immediately.</p>
+      <div class="menu-lock-bar" data-menu-lock-bar>
+        <div class="menu-lock-bar__state">
+          <span class="pill" data-menu-lock-status>Locked</span>
+          <span class="small muted" data-menu-lock-copy>Menu editing is locked to prevent accidental changes.</span>
+        </div>
+        <button type="button" class="btn small" data-menu-unlock>Unlock editing</button>
+        <button type="button" class="btn ghost small" data-menu-lock hidden>Lock menu</button>
+      </div>
+      <details class="add-item-panel">
+        <summary>Add a menu item</summary>
+        <form data-add-item-form class="card">
+          <label>Name<input name="name" required maxlength="120" autocomplete="off" /></label>
+          <div class="form-grid">
+            <label>Category<input name="category" required maxlength="60" placeholder="Pastries" autocomplete="off" /></label>
+            <label>Price<input name="price" type="number" min="0" step="1" required inputmode="decimal" /></label>
+          </div>
+          <label>Description<textarea name="description" rows="3" maxlength="280"></textarea></label>
+          <label>Tags (comma-separated)<input name="tags" maxlength="160" placeholder="vegetarian, contains nuts" autocomplete="off" /></label>
+          <label class="inline-check"><input type="checkbox" name="available" checked /> Available now</label>
+          <button class="btn" type="submit">Add item</button>
+        </form>
+      </details>
+      <div data-menu-admin class="menu-admin">
+        <div class="skeleton skeleton--row"></div>
+        <div class="skeleton skeleton--row"></div>
+        <div class="skeleton skeleton--row"></div>
+      </div>
+      </section>
+
+      <section class="admin-view" data-admin-view="store" role="tabpanel" aria-label="Store" hidden>
+<div class="card admin-controls">
+        <div class="admin-controls__head">
+          <h2>Ordering</h2>
+          <span class="pill" data-pause-status>Accepting orders</span>
+        </div>
+        <label class="inline-check">
+          <input type="checkbox" data-pause-toggle /> Pause online ordering
+        </label>
+        <label>Message shown while paused
+          <input type="text" maxlength="200" data-pause-reason placeholder="Back in 20 minutes" />
+        </label>
+        <label class="inline-check">
+          <input type="checkbox" data-admin-sound checked /> New-order sound
+        </label>
+        <div class="closure-panel">
+          <h3>Temporary closure</h3>
+          <label class="inline-check"><input type="checkbox" data-closure-toggle /> Closed to the public</label>
+          <label>Reason<input type="text" maxlength="120" data-closure-reason placeholder="Holiday, private event…" /></label>
+          <label>Reopen by (optional)<input type="datetime-local" data-closure-until /></label>
+          <button class="btn small" type="button" data-closure-save>Save closure</button>
+        </div>
+        <p class="small muted" data-force-open-note hidden>
+          Demo mode: ordering is force-open outside business hours. This is for the demo only.
+        </p>
+        <div class="email-health">
+          <span class="small muted">Email health:</span>
+          <span class="small" data-email-health>Not checked</span>
+          <button class="btn ghost small" type="button" data-email-test>Check email</button>
+          <button class="btn ghost small" type="button" data-email-send>Send test</button>
+        </div>
+      </div>
+
+<h2 id="admin-content">Site content</h2>
+      <p class="muted small">Name, tagline, address, and hours. Changes are live for new page loads and refresh open tabs within a minute.</p>
+      <form data-site-content-form class="card site-content-form">
+        <label>Shop name<input name="name" required maxlength="80" /></label>
+        <label>Tagline<input name="tagline" maxlength="160" /></label>
+        <div class="form-grid">
+          <label>Street<input name="street" maxlength="120" /></label>
+          <label>City<input name="city" maxlength="80" /></label>
+          <label>Province/region<input name="region" maxlength="80" /></label>
+          <label>Postal code<input name="postalCode" maxlength="20" /></label>
+        </div>
+        <h3>Opening hours</h3>
+        <div class="hours-editor" data-hours-editor></div>
+        <button class="btn" type="submit">Save site content</button>
+      </form>
+      </section>
+
+      <section class="admin-view" data-admin-view="loyalty" role="tabpanel" aria-label="Loyalty" hidden>
+<section data-flag="enable_loyalty">
+        <p class="muted small">Look up a phone number, add a walk-in stamp, or redeem a free coffee.</p>
+        <form data-loyalty-form class="inline-form">
+          <input name="phone" placeholder="Customer phone" required />
+          <button class="btn small" type="submit">Look up</button>
+        </form>
+        <p data-loyalty-result class="muted"></p>
+        <div class="loyalty-actions" data-loyalty-actions hidden>
+          <button class="btn small" type="button" data-loyalty-stamp>Add stamp</button>
+          <button class="btn ghost small" type="button" data-loyalty-redeem>Redeem reward</button>
+        </div>
+      </section>
+      </section>
+
+      <section class="admin-view" data-admin-view="messages" role="tabpanel" aria-label="Messages" hidden>
+      <div data-messages class="messages">
+        <p class="empty">Loading messages…</p>
+      </div>
+      </section>
+    </section>
+  </main>
+
+  <dialog class="modal modal--wide" data-menu-edit-modal>
+    <form class="modal__panel" data-menu-edit-form>
+      <h2>Edit menu item</h2>
+      <input type="hidden" name="id" />
+      <label>Name<input name="name" required maxlength="120" autocomplete="off" /></label>
+      <div class="form-grid">
+        <label>Category<input name="category" required maxlength="60" autocomplete="off" /></label>
+        <label>Price<input name="price" type="number" min="0" step="1" required inputmode="decimal" /></label>
+      </div>
+      <label>Description<textarea name="description" rows="3" maxlength="280"></textarea></label>
+      <label>Tags (comma-separated)<input name="tags" maxlength="160" autocomplete="off" /></label>
+      <label class="inline-check"><input type="checkbox" name="available" /> Available now</label>
+      <div class="modal__actions">
+        <button class="btn ghost" type="button" data-menu-edit-close>Cancel</button>
+        <button class="btn" type="submit">Save item</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" data-cancel-modal>
+    <form class="modal__panel" data-cancel-form>
+      <h2>Cancel order</h2>
+      <p class="muted small">The customer will be emailed if an email is on file. Cancelling is permanent.</p>
+      <label>Reason
+        <textarea name="reason" required maxlength="300" rows="3" placeholder="Sold out, closing early…"></textarea>
+      </label>
+      <div class="modal__actions">
+        <button class="btn ghost" type="button" data-cancel-close>Keep order</button>
+        <button class="btn danger" type="submit">Cancel order</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module">
+    import { bootAdmin } from "/js/admin.js";
+    bootAdmin();
+  </script>
+</body>
+</html>

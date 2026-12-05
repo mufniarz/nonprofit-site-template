@@ -1,0 +1,63 @@
+{
+  "name": "Nonprofit Demo",
+  "tagline": "Coffee, pastries, and slow mornings in Dumaguete.",
+  "description": "A neighborhood cafe in Dumaguete, Negros Oriental, serving espresso drinks, brewed coffee, and fresh pastries.",
+  "schemaType": "CafeOrCoffeeShop",
+  "conceptDemo": true,
+  "temporaryClosure": {
+    "active": false,
+    "reason": "",
+    "until": ""
+  },
+  "conceptContact": {
+    "name": "Website demo",
+    "email": "marcin.ufniarz@savvyworker.com"
+  },
+  "phone": null,
+  "phoneVerified": false,
+  "whatsapp": null,
+  "email": null,
+  "address": {
+    "street": "12 Rizal Boulevard",
+    "city": "Dumaguete",
+    "region": "Negros Oriental",
+    "postalCode": "6200",
+    "country": "PH"
+  },
+  "geo": null,
+  "timezone": "Asia/Manila",
+  "locale": "en-PH",
+  "currency": "PHP",
+  "priceRange": "₱80–450",
+  "hoursVerified": false,
+  "hours": {
+    "mon": {
+      "closed": true
+    },
+    "tue": {
+      "open": "06:00",
+      "close": "22:00"
+    },
+    "wed": {
+      "open": "06:00",
+      "close": "22:00"
+    },
+    "thu": {
+      "open": "06:00",
+      "close": "22:00"
+    },
+    "fri": {
+      "open": "06:00",
+      "close": "22:00"
+    },
+    "sat": {
+      "open": "06:00",
+      "close": "22:00"
+    },
+    "sun": {
+      "open": "06:00",
+      "close": "20:00"
+    }
+  },
+  "social": {}
+}

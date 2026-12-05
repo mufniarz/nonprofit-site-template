@@ -1,0 +1,262 @@
+[
+  {
+    "id": "butter-croissant",
+    "name": "French Butter Croissant",
+    "category": "Pastries",
+    "price": 95,
+    "description": "Flaky, all-butter croissant baked fresh each morning.",
+    "tags": ["vegetarian"],
+    "available": true,
+    "sortOrder": 10
+  },
+  {
+    "id": "pain-au-chocolat",
+    "name": "Chocolate Croissant",
+    "category": "Pastries",
+    "price": 105,
+    "description": "Butter croissant with dark chocolate batons.",
+    "tags": ["vegetarian"],
+    "available": true,
+    "sortOrder": 20
+  },
+  {
+    "id": "cinnamon-roll",
+    "name": "Cinnamon Roll",
+    "category": "Pastries",
+    "price": 110,
+    "description": "Soft roll with cinnamon sugar and a cream cheese glaze.",
+    "tags": ["vegetarian"],
+    "available": true,
+    "sortOrder": 30
+  },
+  {
+    "id": "banana-bread",
+    "name": "Banana Bread Slice",
+    "category": "Pastries",
+    "price": 85,
+    "description": "Moist banana bread with toasted walnuts.",
+    "tags": ["vegetarian", "contains nuts"],
+    "available": true,
+    "sortOrder": 40
+  },
+  {
+    "id": "cheese-danish",
+    "name": "Cheese Danish",
+    "category": "Pastries",
+    "price": 115,
+    "description": "Danish pastry with a light cream cheese filling.",
+    "tags": ["vegetarian"],
+    "available": true,
+    "sortOrder": 50
+  },
+  {
+    "id": "apple-turnover",
+    "name": "Apple Turnover",
+    "category": "Pastries",
+    "price": 110,
+    "description": "Puff pastry filled with cinnamon apples.",
+    "tags": ["vegetarian"],
+    "available": true,
+    "sortOrder": 60
+  },
+  {
+    "id": "spanish-latte",
+    "name": "Spanish Latte",
+    "category": "Espresso",
+    "price": 150,
+    "description": "Double espresso, steamed milk, and a touch of condensed milk.",
+    "tags": ["contains dairy"],
+    "available": true,
+    "sortOrder": 70
+  },
+  {
+    "id": "cappuccino",
+    "name": "Cappuccino",
+    "category": "Espresso",
+    "price": 130,
+    "description": "Espresso with steamed milk and a thick microfoam cap.",
+    "tags": ["contains dairy"],
+    "available": true,
+    "sortOrder": 80
+  },
+  {
+    "id": "flat-white",
+    "name": "Flat White",
+    "category": "Espresso",
+    "price": 140,
+    "description": "Ristretto shots with silky steamed milk.",
+    "tags": ["contains dairy"],
+    "available": true,
+    "sortOrder": 90
+  },
+  {
+    "id": "americano",
+    "name": "Americano",
+    "category": "Espresso",
+    "price": 110,
+    "description": "Double espresso lengthened with hot water.",
+    "tags": ["vegan"],
+    "available": true,
+    "sortOrder": 100
+  },
+  {
+    "id": "espresso",
+    "name": "Espresso",
+    "category": "Espresso",
+    "price": 95,
+    "description": "A single shot of our house blend.",
+    "tags": ["vegan"],
+    "available": true,
+    "sortOrder": 110
+  },
+  {
+    "id": "caramel-macchiato",
+    "name": "Caramel Macchiato",
+    "category": "Espresso",
+    "price": 160,
+    "description": "Vanilla milk, espresso, and a caramel drizzle.",
+    "tags": ["contains dairy"],
+    "available": true,
+    "sortOrder": 120
+  },
+  {
+    "id": "mocha",
+    "name": "Cafe Mocha",
+    "category": "Espresso",
+    "price": 160,
+    "description": "Espresso, steamed milk, and dark chocolate.",
+    "tags": ["contains dairy"],
+    "available": false,
+    "sortOrder": 130
+  },
+  {
+    "id": "pour-over",
+    "name": "Pour Over",
+    "category": "Brew",
+    "price": 150,
+    "description": "Single-origin beans, hand poured to order.",
+    "tags": ["vegan"],
+    "available": true,
+    "sortOrder": 140
+  },
+  {
+    "id": "cold-brew",
+    "name": "Cold Brew",
+    "category": "Brew",
+    "price": 140,
+    "description": "Steeped for eighteen hours, served over ice.",
+    "tags": ["vegan"],
+    "available": true,
+    "sortOrder": 150
+  },
+  {
+    "id": "batch-brew",
+    "name": "House Drip",
+    "category": "Brew",
+    "price": 90,
+    "description": "Our everyday medium roast, free refills before 10am.",
+    "tags": ["vegan"],
+    "available": true,
+    "sortOrder": 160
+  },
+  {
+    "id": "matcha-latte",
+    "name": "Matcha Latte",
+    "category": "Not Coffee",
+    "price": 165,
+    "description": "Ceremonial matcha whisked with steamed milk.",
+    "tags": ["vegetarian"],
+    "available": true,
+    "sortOrder": 170
+  },
+  {
+    "id": "hot-chocolate",
+    "name": "Hot Chocolate",
+    "category": "Not Coffee",
+    "price": 140,
+    "description": "Dark chocolate melted into steamed milk.",
+    "tags": ["vegetarian"],
+    "available": true,
+    "sortOrder": 180
+  },
+  {
+    "id": "calamansi-iced-tea",
+    "name": "Calamansi Iced Tea",
+    "category": "Not Coffee",
+    "price": 110,
+    "description": "Black tea, calamansi, and a little cane sugar.",
+    "tags": ["vegan"],
+    "available": true,
+    "sortOrder": 190
+  },
+  {
+    "id": "fresh-orange-juice",
+    "name": "Fresh Orange Juice",
+    "category": "Not Coffee",
+    "price": 120,
+    "description": "Squeezed to order.",
+    "tags": ["vegan"],
+    "available": true,
+    "sortOrder": 200
+  },
+  {
+    "id": "ham-cheese-croissant",
+    "name": "Ham and Cheese Croissant",
+    "category": "Sandwiches",
+    "price": 185,
+    "description": "Smoked ham and melted cheese in a warm croissant.",
+    "tags": [],
+    "available": true,
+    "sortOrder": 210
+  },
+  {
+    "id": "egg-bacon-croissant",
+    "name": "Bacon and Egg Croissant",
+    "category": "Sandwiches",
+    "price": 195,
+    "description": "Scrambled egg, crispy bacon, and a warm croissant.",
+    "tags": [],
+    "available": true,
+    "sortOrder": 220
+  },
+  {
+    "id": "tuna-melt",
+    "name": "Tuna Melt",
+    "category": "Sandwiches",
+    "price": 190,
+    "description": "Tuna salad and cheddar on toasted sourdough.",
+    "tags": ["contains dairy"],
+    "available": true,
+    "sortOrder": 230
+  },
+  {
+    "id": "grilled-cheese",
+    "name": "Grilled Cheese",
+    "category": "Sandwiches",
+    "price": 175,
+    "description": "Three cheeses on toasted sourdough.",
+    "tags": ["vegetarian", "contains dairy"],
+    "available": true,
+    "sortOrder": 240
+  },
+  {
+    "id": "avocado-toast",
+    "name": "Avocado Toast",
+    "category": "Sandwiches",
+    "price": 210,
+    "description": "Smashed avocado, chili flakes, and lemon on sourdough.",
+    "tags": ["vegan"],
+    "available": true,
+    "sortOrder": 250
+  },
+  {
+    "id": "chicken-pesto-panini",
+    "name": "Chicken Pesto Panini",
+    "category": "Sandwiches",
+    "price": 240,
+    "description": "Grilled chicken, pesto, and mozzarella on ciabatta.",
+    "tags": ["contains dairy", "contains nuts"],
+    "available": true,
+    "sortOrder": 260
+  }
+]
