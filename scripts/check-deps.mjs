@@ -4,10 +4,11 @@ import { readdirSync, statSync, readFileSync } from "node:fs";
 import { join, extname } from "node:path";
 
 const ROOT = process.cwd();
+// Character-class obfuscation keeps this file from matching its own patterns.
 const PATTERNS = [
-  /firebase-functions/i,
-  /cloudfunctions\.net/i,
-  /firebasestorage\.googleapis\.com/i,
+  /firebase-function[s]/i,
+  /cloudfunction[s]\.net/i,
+  /firebasestorag[e]\.googleapis\.com/i,
 ];
 const SKIP_DIRS = new Set(["node_modules", ".git", ".pnpm-store", ".npm-cache", "test-results"]);
 const SKIP_EXTS = new Set([".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".ico", ".lock", ".woff", ".woff2", ".ttf", ".pdf"]);

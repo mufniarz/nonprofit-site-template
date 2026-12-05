@@ -1,111 +1,39 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <meta name="robots" content="noindex,nofollow" />
-  <title>Menu — Nonprofit Demo</title>
-  <meta name="description" content="Espresso, brewed coffee, pastries, and sandwiches at Nonprofit Demo." />
-  <meta property="og:title" content="Menu — Nonprofit Demo" />
-  <meta property="og:description" content="Espresso, brewed coffee, pastries, and sandwiches." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://nonprofitdemo.savvyworker.com/menu" />
-  <meta name="twitter:card" content="summary" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-site-title>Listings</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link href="/css/styles.css" rel="stylesheet" />
   <link href="/css/fonts.css" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-
-  <div class="concept-banner" data-concept-banner hidden role="note">
-    <span class="concept-banner__full">Demo site — a sample café. Orders are not fulfilled.</span>
-    <span class="concept-banner__short">Design concept</span>
-    <a href="/concept">Learn more →</a>
-  </div>
-
+  <div class="concept-banner" data-concept-banner hidden role="note">Demonstration site</div>
   <header class="site-header">
-    <a class="brand" href="/" data-site-name>Nonprofit Demo</a>
-    <nav>
-      <a href="/menu" class="active">Menu</a>
-      <a href="/order" data-order-link data-flag="enable_ordering" hidden>Order</a>
+    <a class="brand" href="/" data-site-name>Organization</a>
+    <nav class="nav">
+      <a href="/">Home</a>
+      <a href="/menu">Listings</a>
       <a href="/contact">Contact</a>
-      <a href="#" data-whatsapp hidden>Chat</a>
     </nav>
-    <a class="cart-link" href="/order">Cart <span class="cart-badge" data-cart-count hidden>0</span></a>
   </header>
 
-  <main id="main" class="container menu-page">
-    <div class="notice" data-site-error hidden>
-      We're having trouble loading live site data. Please try again, or message us on WhatsApp.
-    </div>
-
-    <header class="page-intro">
-      <p class="eyebrow">Menu · <span data-site-name>Nonprofit Demo</span></p>
-      <h1>The menu<span class="accent">.</span></h1>
-      <p class="lede">Laminated pastries, croissant sandwiches and burgers, desserts, and drinks. Pay in store when you pick up.</p>
-      <p class="status-line"><span class="status" data-open-status>● Hours unavailable</span></p>
-    </header>
-
-    <p class="notice" data-order-status hidden></p>
-
-    <div class="filter-categories">
-      <div class="chip-row" data-categories></div>
-    </div>
-    <div class="filters">
-      <div class="chip-row" data-tags></div>
-    </div>
-
-    <div class="menu-grid menu-grid--loading" data-menu-grid aria-busy="true">
-      <div class="menu-section-skeleton" aria-hidden="true">
-        <div class="menu-section-skeleton__head">
-          <div class="skeleton skeleton--section-title"></div>
-          <div class="skeleton skeleton--section-count"></div>
-        </div>
-        <div class="menu-section-skeleton__items">
-          <div class="menu-skeleton">
-            <div class="menu-skeleton__copy">
-              <div class="skeleton skeleton--line skeleton--line-title"></div>
-              <div class="skeleton skeleton--line"></div>
-            </div>
-            <div class="skeleton skeleton--price"></div>
-          </div>
-          <div class="menu-skeleton">
-            <div class="menu-skeleton__copy">
-              <div class="skeleton skeleton--line skeleton--line-title"></div>
-              <div class="skeleton skeleton--line"></div>
-            </div>
-            <div class="skeleton skeleton--price"></div>
-          </div>
-          <div class="menu-skeleton">
-            <div class="menu-skeleton__copy">
-              <div class="skeleton skeleton--line skeleton--line-title"></div>
-              <div class="skeleton skeleton--line"></div>
-            </div>
-            <div class="skeleton skeleton--price"></div>
-          </div>
-          <div class="menu-skeleton">
-            <div class="menu-skeleton__copy">
-              <div class="skeleton skeleton--line skeleton--line-title"></div>
-              <div class="skeleton skeleton--line"></div>
-            </div>
-            <div class="skeleton skeleton--price"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <p class="sr-only" data-menu-loading role="status">Loading the menu…</p>
+  <main class="container">
+    <h1>Listings</h1>
+    <div data-catalogue-filters></div>
+    <div class="menu-grid menu-grid--loading" data-catalogue-grid aria-busy="true"></div>
+    <p class="sr-only" data-catalogue-loading role="status">Loading listings…</p>
   </main>
 
-  <footer class="site-footer">
-    <p>© <span data-year></span> <span data-site-name></span></p>
-    <p class="small" data-concept-only hidden>Demo site — a sample café built by <a href="https://savvyworker.com/nonprofits.html">Savvy Worker</a>. <a href="/concept">About this demo</a>.</p>
+  <footer class="footer">
+    <p class="small muted">© <span data-year></span> <span data-site-name></span></p>
   </footer>
 
   <script type="module">
-    import { bootMenu } from "/js/menu.js";
-    import { injectSeo } from "/js/seo.js";
-    await bootMenu();
-    injectSeo("menu").catch(console.warn);
+    import { bootShell } from "/js/site.js";
+    import "/js/catalogue.js";
+    bootShell();
   </script>
 </body>
 </html>
