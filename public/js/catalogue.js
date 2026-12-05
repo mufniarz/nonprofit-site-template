@@ -94,11 +94,12 @@ if (typeof document !== "undefined") {
     const q = query(
       collection(db, "catalogue"),
       where("status", "in", publicStatuses(PACK)),
-      where("visibleUntil", ">", new Date()),
-      orderBy("sortOrder", "asc")
+      where("visibleUntil", ">", new Date())
     );
     onSnapshot(q, (snap) => {
-      state.items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      state.items = snap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
       render();
     }, () => {
       if (grid) grid.innerHTML = `<p role="alert">Could not load listings.</p>`;
