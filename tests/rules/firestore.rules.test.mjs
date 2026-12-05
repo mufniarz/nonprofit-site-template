@@ -21,6 +21,7 @@ const listing = (overrides = {}) => {
   return {
     title: 'Buddy', subtitle: 'Mixed breed', description: 'Friendly dog',
     status: 'available', photos: [], sortOrder: 1, featured: false,
+    public: true,
     lastConfirmedAt: lc, visibleUntil: Timestamp.fromMillis(lc.toMillis() + 45 * 86400 * 1000),
     updatedAt: serverTimestamp(),
     species: 'Dog', breed: 'Mixed', sex: 'Male', ageText: '2 years', size: 'Medium', temperament: 'Calm',
@@ -36,14 +37,15 @@ t('anonymous reads a public-status listing', async () => {
 });
 
 t('anonymous read of a private-status listing is denied', async () => {
-  await assertSucceeds(setDoc(doc(owner.firestore(), 'catalogue/p2'), listing({ status: 'adopted' })));
+  await assertSucceeds(setDoc(doc(owner.firestore(), 'catalogue/p2'), listing({ status: 'adopted', public: false })));
   await assertFails(getDoc(doc(anon.firestore(), 'catalogue/p2')));
 });
 
-t('anonymous read of a stale public listing is denied', async () => {
+t('anonymous read of a stale archived (non-public) listing is denied', async () => {
   const lc = Timestamp.fromMillis(Date.now() - 100 * 86400 * 1000);
   await assertSucceeds(setDoc(doc(owner.firestore(), 'catalogue/p3'), listing({
     status: 'available',
+    public: false,
     lastConfirmedAt: lc,
     visibleUntil: Timestamp.fromMillis(lc.toMillis() + 45 * 86400 * 1000),
   })));

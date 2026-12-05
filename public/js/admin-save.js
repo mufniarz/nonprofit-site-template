@@ -22,6 +22,7 @@ export function buildListingPayload(pack, form, nowMs = Date.now()) {
     photos: parsePhotoUrls(form.photos),
     sortOrder: 1,
     featured: false,
+    public: (pack.statuses.find((s) => s.id === (form.status || pack.defaultStatus)) || {}).public === true,
     lastConfirmedAt,
     visibleUntil,
   };

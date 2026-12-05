@@ -38,17 +38,18 @@ service cloud.firestore {
 
     match /catalogue/{id} {
       allow read: if
-        (resource.data.status in ['available', 'pending'] && resource.data.visibleUntil > request.time)
+        (resource.data.public == true)
         || (request.auth != null && isActiveAdmin());
       allow create, update: if isActiveAdmin() && validListing();
       allow delete: if isActiveAdmin();
     }
     function validListing() {
-      return request.resource.data.keys().hasOnly(['title', 'subtitle', 'description', 'status', 'photos', 'sortOrder', 'featured', 'lastConfirmedAt', 'visibleUntil', 'updatedAt', 'species', 'breed', 'sex', 'ageText', 'size', 'temperament'])
+      return request.resource.data.keys().hasOnly(['title', 'subtitle', 'description', 'status', 'photos', 'sortOrder', 'featured', 'public', 'lastConfirmedAt', 'visibleUntil', 'updatedAt', 'species', 'breed', 'sex', 'ageText', 'size', 'temperament'])
         && request.resource.data.status is string
         && request.resource.data.status in ['available', 'pending', 'fostered', 'medical_hold', 'adopted', 'archived']
         && request.resource.data.sortOrder is number
         && request.resource.data.featured is bool
+        && request.resource.data.public is bool
         && request.resource.data.photos is list
         && request.resource.data.photos.size() <= 6
         && request.resource.data.title is string

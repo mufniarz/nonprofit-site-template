@@ -38,7 +38,7 @@ service cloud.firestore {
 
     match /catalogue/{id} {
       allow read: if
-        (resource.data.status in __PUBLIC_STATUSES__ && resource.data.visibleUntil > request.time)
+        (resource.data.public == true)
         || (request.auth != null && isActiveAdmin());
       allow create, update: if isActiveAdmin() && validListing();
       allow delete: if isActiveAdmin();
@@ -49,6 +49,7 @@ service cloud.firestore {
         && request.resource.data.status in __STATUSES__
         && request.resource.data.sortOrder is number
         && request.resource.data.featured is bool
+        && request.resource.data.public is bool
         && request.resource.data.photos is list
         && request.resource.data.photos.size() <= 6
         && request.resource.data.title is string

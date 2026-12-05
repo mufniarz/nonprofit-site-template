@@ -49,7 +49,7 @@ test('enable with audit fields restores access', async () => {
     disabled: false, enabledBy: 'owner1', enabledAt: serverTimestamp(),
   }));
   await assertSucceeds(setDoc(doc(editor.firestore(), 'catalogue/allowed'), {
-    title: 'T', subtitle: '', description: '', status: 'available', photos: [], sortOrder: 1, featured: false,
+    title: 'T', subtitle: '', description: '', status: 'available', photos: [], sortOrder: 1, featured: false, public: true,
     lastConfirmedAt: Timestamp.fromMillis(Date.now() - 60000),
     visibleUntil: Timestamp.fromMillis(Date.now() - 60000 + 45 * 86400 * 1000),
     updatedAt: serverTimestamp(),

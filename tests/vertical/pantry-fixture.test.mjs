@@ -20,6 +20,7 @@ const listing = (overrides = {}) => {
   return {
     title: 'Rice', subtitle: 'Staple', description: 'Sack of rice',
     status: 'in_stock', photos: [], sortOrder: 1, featured: false,
+    public: true,
     lastConfirmedAt: lc, visibleUntil: Timestamp.fromMillis(lc.toMillis() + 45 * 86400 * 1000),
     updatedAt: serverTimestamp(),
     category: 'Grains', quantity: 50, unit: 'kg', pickupWindow: 'Sat 9-12', publicNotes: 'Bring your own bag',

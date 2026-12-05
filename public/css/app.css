@@ -1,0 +1,46 @@
+/* Nonprofit engine components. Loaded after styles.css. */
+
+/* Simple hero (index) */
+.hero { max-width: 960px; margin: 0 auto; padding: 3rem 1.25rem 1.5rem; }
+.hero .eyebrow { margin-bottom: 0.8rem; }
+.hero h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1.05; margin: 0 0 0.6rem; }
+.hero .hero-lede { max-width: 42ch; }
+.hero p { color: var(--muted); margin: 0 0 0.8rem; }
+.hero .btn { margin-top: 0.8rem; }
+
+/* Catalogue grid + cards */
+.catalogue-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; padding: 1rem 0 2rem; }
+.catalogue-card { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 1rem 1.1rem; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+.catalogue-card__badge { display: inline-block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); font-weight: 700; margin-bottom: 0.4rem; }
+.catalogue-card__title { margin: 0 0 0.2rem; font-size: 1.25rem; }
+.catalogue-card__subtitle { color: var(--muted); margin: 0 0 0.45rem; font-size: 0.95rem; }
+.catalogue-card__desc { color: var(--ink); margin: 0; font-size: 0.92rem; line-height: 1.5; }
+
+/* Filter chips */
+.chip-row__label { color: var(--muted); font-size: 0.8rem; font-weight: 600; margin-right: 0.25rem; }
+.chip.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+/* Footer with columns */
+.footer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; max-width: 960px; margin: 0 auto; padding: 2rem 1.25rem; text-align: left; }
+.footer-grid h2 { font-size: 1rem; margin: 0 0 0.5rem; }
+.footer-grid ul { list-style: none; padding: 0; margin: 0; }
+.footer-grid li { color: var(--muted); font-size: 0.9rem; padding: 0.15rem 0; }
+.footer-grid .copyright { grid-column: 1 / -1; color: var(--muted); font-size: 0.8rem; margin: 0; }
+
+/* Admin shell */
+.topbar { display: flex; align-items: center; gap: 1rem; padding: 0.9rem 1.25rem; background: var(--surface); border-bottom: 1px solid var(--line); }
+.topbar .brand { margin-right: auto; }
+.admin-shell { max-width: 960px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+.admin-view { padding-top: 1.25rem; }
+.admin-view[hidden] { display: none !important; }
+.listing-row { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; padding: 0.65rem 0.85rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); margin-bottom: 0.5rem; }
+.listing-row__badge { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); font-weight: 700; }
+.listing-row__title { font-weight: 600; }
+.listing-row__subtitle { color: var(--muted); font-size: 0.9rem; margin-right: auto; }
+
+/* Forms + actions */
+.req { color: var(--accent); }
+.actions { display: flex; gap: 0.6rem; margin-top: 1rem; flex-wrap: wrap; }
+.narrow { max-width: 640px; }
+
+@media (max-width: 700px) { .footer-grid { grid-template-columns: 1fr; } }

@@ -26,6 +26,8 @@ async function seedContent() {
   const site = JSON.parse(fs.readFileSync(path.join(__dirname, "../seed/site-config.json"), "utf8"));
   const items = JSON.parse(fs.readFileSync(path.join(__dirname, "../seed/catalogue.json"), "utf8"));
   const theme = JSON.parse(fs.readFileSync(path.join(__dirname, "../seed/theme.json"), "utf8"));
+  const pack = JSON.parse(fs.readFileSync(path.join(__dirname, "../verticals", site.vertical, "catalogue.json"), "utf8"));
+  const PUBLIC = new Set(pack.statuses.filter((s) => s.public).map((s) => s.id));
   const now = Timestamp.fromMillis(Date.now() - 60_000);
   const visibleUntil = Timestamp.fromMillis(now.toMillis() + 45 * 86400 * 1000);
 
@@ -43,6 +45,7 @@ async function seedContent() {
     const { id, ...fields } = item;
     batch.set(db.collection("catalogue").doc(id), {
       ...fields,
+      public: PUBLIC.has(fields.status),
       lastConfirmedAt: now,
       visibleUntil,
       updatedAt: FieldValue.serverTimestamp(),

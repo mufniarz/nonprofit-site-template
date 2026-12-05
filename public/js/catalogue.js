@@ -91,11 +91,7 @@ if (typeof document !== "undefined") {
       render();
     });
 
-    const q = query(
-      collection(db, "catalogue"),
-      where("status", "in", publicStatuses(PACK)),
-      where("visibleUntil", ">", new Date())
-    );
+    const q = query(collection(db, "catalogue"), where("public", "==", true));
     onSnapshot(q, (snap) => {
       state.items = snap.docs
         .map((d) => ({ id: d.id, ...d.data() }))
