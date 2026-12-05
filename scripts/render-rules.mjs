@@ -39,4 +39,6 @@ const out = tpl
   .replace(/__PUBLIC_FIELD_CHECKS__/g, checks);
 
 writeFileSync(join(root, 'firestore.rules'), out);
+// Emit the pack schema for the frontend renderer (single source of truth).
+writeFileSync(join(root, 'public', 'pack.js'), `export const PACK = ${JSON.stringify(pack, null, 2)};\n`);
 console.log(`rendered firestore.rules (${vertical}): ${statuses.length} statuses, ${publicKeys.length} public fields, ${publicStatuses.length} public statuses`);
