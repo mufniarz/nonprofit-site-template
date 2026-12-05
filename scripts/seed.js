@@ -12,6 +12,7 @@ const { getAuth } = require("firebase-admin/auth");
 const flag = (name) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : null; };
 const projectId = flag("--project") || process.env.GCLOUD_PROJECT;
 const adminEmail = flag("--admin-email");
+const vertical = flag("--vertical") || "shelter";
 const onEmulator = Boolean(process.env.FIRESTORE_EMULATOR_HOST);
 if (!projectId) { console.error("Pass --project <id> (or set GCLOUD_PROJECT)."); process.exit(1); }
 
@@ -26,7 +27,7 @@ async function seedContent() {
   const site = JSON.parse(fs.readFileSync(path.join(__dirname, "../seed/site-config.json"), "utf8"));
   const items = JSON.parse(fs.readFileSync(path.join(__dirname, "../seed/catalogue.json"), "utf8"));
   const theme = JSON.parse(fs.readFileSync(path.join(__dirname, "../seed/theme.json"), "utf8"));
-  const pack = JSON.parse(fs.readFileSync(path.join(__dirname, "../verticals", site.vertical, "catalogue.json"), "utf8"));
+  const pack = JSON.parse(fs.readFileSync(path.join(__dirname, "../verticals", vertical, "catalogue.json"), "utf8"));
   const PUBLIC = new Set(pack.statuses.filter((s) => s.public).map((s) => s.id));
   const now = Timestamp.fromMillis(Date.now() - 60_000);
   const visibleUntil = Timestamp.fromMillis(now.toMillis() + 45 * 86400 * 1000);
