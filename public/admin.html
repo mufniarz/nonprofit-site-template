@@ -49,17 +49,6 @@
       </form>
     </section>
 
-    <section data-admin-join hidden>
-      <p class="eyebrow">One more step</p>
-      <h1>Join this site</h1>
-      <p class="muted">Enter the invite code your site owner gave you. Your access is pending until they approve it.</p>
-      <div class="error" data-join-error hidden role="alert"></div>
-      <form data-join-form class="card narrow">
-        <label>Email<input name="email" type="email" required readonly /></label>
-        <label>Invite code<input name="code" type="text" required autocomplete="off" minlength="16" /></label>
-        <div class="actions"><button class="btn" type="submit">Request access</button></div>
-      </form>
-    </section>
 
     <section data-admin-pending hidden>
       <p class="eyebrow">Pending</p>
@@ -109,15 +98,12 @@
       </section>
 
       <section class="admin-view" data-admin-view="admins" role="tabpanel" data-owner-only hidden>
-        <form data-invite-form class="card narrow">
-          <h2>Invite an editor</h2>
-          <p class="small muted">Create a one-time code, then give it to the editor. They sign in, enter it, and appear below for your approval.</p>
-          <label>Email<input name="email" id="invite-email" type="email" required /></label>
-          <button type="submit" class="btn">Create invite code</button>
-          <div data-invite-result hidden>
-            <p>Give this one-time code to the invitee:</p>
-            <code data-invite-code></code>
-          </div>
+        <form data-add-editor-form class="card narrow">
+          <h2>Add an editor</h2>
+          <p class="small muted">They receive an email with a link to set their password, then sign in here. No invite code needed.</p>
+          <label>Email<input name="email" type="email" required /></label>
+          <div class="actions"><button type="submit" class="btn">Add editor</button></div>
+          <p class="small muted" data-add-editor-status hidden role="status"></p>
         </form>
         <h2>Admins</h2>
         <div data-admins-list class="listing-list"></div>

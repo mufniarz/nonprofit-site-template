@@ -2,10 +2,12 @@
 const admin = require("firebase-admin");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const nodemailer = require("nodemailer");
+const crypto = require("crypto");
 const { renderEmail, fromHeader } = require("./emails");
 
 admin.initializeApp();
 const db = admin.firestore();
+const adminAuth = admin.auth();
 
 const REGION = process.env.FUNCTIONS_REGION || "asia-southeast1";
 const ALLOWED_ORIGINS = true; // demo: any origin; tighten per tenant
@@ -68,4 +70,57 @@ exports.sendContact = onCall({ region: REGION, cors: ALLOWED_ORIGINS }, async (r
     html,
   });
   return { ok: true };
+});
+
+/**
+ * Owner-only: add an editor/owner directly.
+ * Creates (or finds) the auth user, writes admins/{uid} via the Admin SDK
+ * (rules never allow a client to create an owner/active admin), and emails a
+ * branded set-password link.
+ */
+exports.addAdmin = onCall({ region: REGION, cors: ALLOWED_ORIGINS }, async (request) => {
+  const caller = request.auth;
+  if (!caller) throw new HttpsError("unauthenticated", "Sign in first.");
+  const snap = await db.doc(`admins/${caller.uid}`).get();
+  const me = snap.exists ? snap.data() : null;
+  if (!me || me.role !== "owner" || me.pending === true || me.disabled === true) {
+    throw new HttpsError("permission-denied", "Only an owner can add editors.");
+  }
+  if (!smtpConfigured()) throw new HttpsError("failed-precondition", "Email is not configured for this site.");
+
+  const email = clean(request.data && request.data.email, 254).toLowerCase();
+  const role = request.data && request.data.role === "owner" ? "owner" : "editor";
+  if (!isEmail(email)) throw new HttpsError("invalid-argument", "Enter a valid email address.");
+
+  let user = null;
+  try { user = await adminAuth.getUserByEmail(email); }
+  catch (e) { if (e.code !== "auth/user-not-found") throw e; }
+  if (!user) user = await adminAuth.createUser({ email, password: crypto.randomBytes(24).toString("hex") });
+
+  await db.doc(`admins/${user.uid}`).set({
+    email, role, pending: false, disabled: false,
+    addedAt: admin.firestore.FieldValue.serverTimestamp(), addedBy: caller.uid,
+  }, { merge: true });
+
+  const site = (await db.doc("config/site").get()).data() || {};
+  const siteUrl = process.env.SITE_URL || `https://${process.env.GCLOUD_PROJECT || "display-shelter"}.web.app/admin`;
+  let link = "";
+  try { link = await adminAuth.generatePasswordResetLink(email, { url: siteUrl }); } catch (e) { /* ignore */ }
+
+  const { html, text } = renderEmail({
+    brandName: site.name, site, eyebrow: "Editor access",
+    preheader: `You were added as an ${role} of ${site.name || "the site"}`,
+    status: "Access granted", tone: "application",
+    title: `You now have editor access to ${site.name || "this site"}`,
+    intro: `${me.email || "The site owner"} added you as ${role === "owner" ? "an owner" : "an editor"} of ${site.name || "this site"}. Set your password with the button below, then sign in to the dashboard.`,
+    details: [{ label: "Email", value: email }, { label: "Role", value: role }],
+    cta: link ? { label: "Set your password", url: link } : null,
+    footerNote: link ? "If the link has expired, use Forgot password on the sign-in page." : "Ask the site owner for the sign-in link.",
+  });
+  await getTransporter().sendMail({
+    from: fromHeader(site.name), to: email,
+    subject: `You've been added to ${site.name || "the site"}`,
+    text, html,
+  });
+  return { ok: true, uid: user.uid, role };
 });

@@ -1,6 +1,6 @@
 // Schema-driven, Spark-only admin dashboard: Listings / Settings / Admins.
 // Adminship = the admins/{uid} doc (no custom claims, no Cloud Functions).
-import { db, auth, storage } from "./firebase-init.js";
+import { db, auth, storage, app } from "./firebase-init.js";
 import {
   onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut,
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
@@ -8,6 +8,7 @@ import {
   doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
 import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-storage.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-functions.js";
 import { PACK } from "./pack.js";
 import { escapeHtml } from "./catalogue.js";
 import { listingFormHtml, privateFormHtml, listingRowHtml } from "./admin-form.js";
@@ -19,6 +20,7 @@ const state = { user: null, adminDoc: null, view: "listings", items: [], private
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => document.querySelectorAll(sel);
 
+const callables = () => getFunctions(app, "asia-southeast1");
 const isAdmin = () => state.adminDoc && state.adminDoc.pending !== true && state.adminDoc.disabled !== true;
 const isOwner = () => isAdmin() && state.adminDoc.role === "owner";
 
@@ -148,18 +150,24 @@ function renderAdmins() {
     </div>`).join("") || `<p class="muted">No admins.</p>`;
 }
 
-async function inviteAdmin(event) {
+async function addEditor(event) {
   event.preventDefault();
-  const email = $("[data-invite-email]").value.trim().toLowerCase();
+  const form = event.target;
+  const email = (form.querySelector("[name=email]").value || "").trim().toLowerCase();
+  const status = $("[data-add-editor-status]");
   if (!email) return;
-  const code = generateCode();
-  await setDoc(doc(db, "invites", code), {
-    invitedEmail: email,
-    expiresAt: new Date(Date.now() + 7 * 86400_000 - 300_000),
-    createdBy: state.user.uid,
-  });
-  $("[data-invite-code]").textContent = code;
-  $("[data-invite-result]").hidden = false;
+  const btn = form.querySelector('button[type="submit"]');
+  if (btn) btn.disabled = true;
+  try {
+    const fn = httpsCallable(callables(), "addAdmin");
+    await fn({ email });
+    if (status) { status.textContent = `Added ${email}. A set-password email was sent.`; status.hidden = false; status.classList.remove("error"); status.classList.add("ok"); }
+    form.reset();
+  } catch (err) {
+    if (status) { status.textContent = "Could not add: " + (err && err.message ? err.message : "unknown error"); status.hidden = false; status.classList.add("error"); }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
 async function approveAdmin(uid) {
@@ -203,21 +211,6 @@ async function signUp(event) {
   }
 }
 
-async function joinWithCode(event) {
-  event.preventDefault();
-  const v = formValues(event.target);
-  const errEl = $("[data-join-error]");
-  try {
-    await setDoc(doc(db, "admins", state.user.uid), {
-      email: state.user.email || v.email, role: "editor", pending: true, disabled: false,
-      addedAt: serverTimestamp(), inviteCode: String(v.code || "").trim(),
-    });
-    show("pending");
-  } catch (err) {
-    if (errEl) { errEl.textContent = err?.message || "Could not join. Check the invite code and try again."; errEl.hidden = false; }
-  }
-}
-
 async function toggleDisable(x) {
   if (x.disabled) await updateDoc(doc(db, "admins", x.id), { disabled: false, enabledBy: state.user.uid, enabledAt: serverTimestamp() });
   else await updateDoc(doc(db, "admins", x.id), { disabled: true, disabledBy: state.user.uid, disabledAt: serverTimestamp() });
@@ -237,7 +230,6 @@ function start() {
     $("[data-signup-form]").hidden = true; $("[data-admin-form]").hidden = false;
   });
   $("[data-signup-form]")?.addEventListener("submit", signUp);
-  $("[data-join-form]")?.addEventListener("submit", joinWithCode);
   document.addEventListener("change", (event) => {
     const input = event.target.closest("[data-listing-photo-upload]");
     if (input) uploadListingPhoto(input);
@@ -254,7 +246,7 @@ function start() {
     if (del) deleteListing(del.getAttribute("data-delete"));
   });
   $("[data-settings-form]")?.addEventListener("submit", saveSettings);
-  $("[data-invite-form]")?.addEventListener("submit", inviteAdmin);
+  $("[data-add-editor-form]")?.addEventListener("submit", addEditor);
   $("[data-admins-list]")?.addEventListener("click", (event) => {
     const approve = event.target.closest("[data-approve]");
     const toggle = event.target.closest("[data-toggle-disable]");
@@ -267,12 +259,7 @@ function start() {
     if (!user) { show("signin"); return; }
     const snap = await getDoc(doc(db, "admins", user.uid));
     state.adminDoc = snap.exists() ? snap.data() : null;
-    if (!state.adminDoc) {
-      const emailInput = $("[data-join-form] [name=email]");
-      if (emailInput) emailInput.value = user.email || "";
-      show("join");
-      return;
-    }
+    if (!state.adminDoc) { show("denied"); return; }
     if (state.adminDoc.pending === true) { show("pending"); return; }
     if (state.adminDoc.disabled === true || !isAdmin()) { show("denied"); return; }
     show("dashboard");
