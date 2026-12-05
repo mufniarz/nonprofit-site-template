@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function adminDoc() {
+      return /databases/$(database)/documents/admins/$(request.auth.uid);
+    }
+    function isActiveAdmin() {
+      return request.auth != null
+        && exists(adminDoc())
+        && get(adminDoc()).data.pending == false
+        && get(adminDoc()).data.disabled == false;
+    }
+
+    match /admins/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isActiveAdmin());
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email','pending','disabled'])
+        && request.resource.data.pending == false
+        && request.resource.data.disabled == false
+        && request.resource.data.email is string
+        && request.resource.data.email.lower() == request.auth.token.email.lower();
+    }
+
+    match /smoke/{id} {
+      allow read: if true;
+      allow create, update: if isActiveAdmin()
+        && request.resource.data.keys().hasOnly(['title','code','expiresAt','visibleUntil'])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.code is string
+        && request.resource.data.code.matches('^[A-Za-z0-9_-]+$')
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt <= request.time + duration.value(7, 'd')
+        && request.resource.data.visibleUntil
+           == request.resource.data.expiresAt + duration.value(45, 'd')
+        && debug(true);
+    }
+
+    match /transition/{id} {
+      allow read: if true;
+      allow create: if isActiveAdmin() && request.resource.data.keys().hasOnly(['state','by','at']);
+      allow update: if isActiveAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state','by','at'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.at == request.time;
+    }
+  }
+}

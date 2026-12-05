@@ -22,7 +22,7 @@
           { "key": "Cross-Origin-Opener-Policy", "value": "same-origin-allow-popups" },
           {
             "key": "Content-Security-Policy",
-            "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com https://www.google.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://www.gstatic.com https://*.googleusercontent.com; connect-src 'self' https://www.google.com https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseremoteconfig.googleapis.com http://localhost:5050 http://127.0.0.1:5050 http://localhost:8080 http://127.0.0.1:8080 http://localhost:9099 http://127.0.0.1:9099 ws://localhost:8080 ws://127.0.0.1:8080; frame-src 'self' https://*.firebaseapp.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; manifest-src 'self'; media-src 'self'; worker-src 'self' blob: https://www.gstatic.com"
+            "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com https://www.google.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://www.gstatic.com https://*.googleusercontent.com; connect-src 'self' https://www.google.com https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseremoteconfig.googleapis.com http://localhost:5050 http://127.0.0.1:5050 http://localhost:8081 http://127.0.0.1:8081 http://localhost:9099 http://127.0.0.1:9099 ws://localhost:8081 ws://127.0.0.1:8081; frame-src 'self' https://*.firebaseapp.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; manifest-src 'self'; media-src 'self'; worker-src 'self' blob: https://www.gstatic.com"
           }
         ]
       }
@@ -34,7 +34,7 @@
   },
   "emulators": {
     "auth": { "port": 9099 },
-    "firestore": { "port": 8080 },
+    "firestore": { "port": 8081 },
     "hosting": { "port": 5050 },
     "ui": { "enabled": true }
   }
