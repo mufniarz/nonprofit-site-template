@@ -17,6 +17,7 @@
     "test:unit": "node --test tests/unit/*.test.mjs",
     "test:rules": "pnpm render:rules && firebase emulators:exec --only firestore --project demo-nonprofit \"node --test --test-force-exit tests/rules/*.test.mjs\"",
     "test:integration": "firebase emulators:exec --only firestore --project demo-nonprofit \"node --test --test-force-exit tests/integration/*.test.mjs\"",
+    "test:vertical": "node scripts/render-rules.mjs pantry && firebase emulators:exec --only firestore --project demo-nonprofit \"node --test --test-force-exit tests/vertical/*.test.mjs\" && node scripts/render-rules.mjs shelter",
     "check:branding": "node scripts/check-branding.mjs",
     "check:deps": "node scripts/check-deps.mjs",
     "check:licenses": "node scripts/check-licenses.mjs",
