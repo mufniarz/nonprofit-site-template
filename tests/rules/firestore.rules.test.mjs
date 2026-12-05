@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import { readFileSync } from 'node:fs';
-import { doc, setDoc, getDoc, updateDoc, serverTimestamp, Timestamp } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc, getDocs, query, collection, where, serverTimestamp, Timestamp } from 'firebase/firestore';
 
 const rules = readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8');
 const env = await initializeTestEnvironment({ projectId: 'demo-nonprofit', firestore: { rules } });
@@ -16,12 +16,14 @@ await env.withSecurityRulesDisabled(async (ctx) => {
 const owner = env.authenticatedContext('owner1', { email: 'owner@x.test' });
 const anon = env.unauthenticatedContext();
 
+const PUBLIC_STATUSES = new Set(['available', 'pending']);
 const listing = (overrides = {}) => {
   const lc = Timestamp.fromMillis(Date.now() - 60000);
+  const status = overrides.status || 'available';
   return {
     title: 'Buddy', subtitle: 'Mixed breed', description: 'Friendly dog',
-    status: 'available', photos: [], sortOrder: 1, featured: false,
-    public: true,
+    status, photos: [], sortOrder: 1, featured: false,
+    public: PUBLIC_STATUSES.has(status),
     lastConfirmedAt: lc, visibleUntil: Timestamp.fromMillis(lc.toMillis() + 45 * 86400 * 1000),
     updatedAt: serverTimestamp(),
     species: 'Dog', breed: 'Mixed', sex: 'Male', ageText: '2 years', size: 'Medium', temperament: 'Calm',
@@ -41,11 +43,10 @@ t('anonymous read of a private-status listing is denied', async () => {
   await assertFails(getDoc(doc(anon.firestore(), 'catalogue/p2')));
 });
 
-t('anonymous read of a stale archived (non-public) listing is denied', async () => {
+t('anonymous read of a stale public listing is denied', async () => {
   const lc = Timestamp.fromMillis(Date.now() - 100 * 86400 * 1000);
   await assertSucceeds(setDoc(doc(owner.firestore(), 'catalogue/p3'), listing({
     status: 'available',
-    public: false,
     lastConfirmedAt: lc,
     visibleUntil: Timestamp.fromMillis(lc.toMillis() + 45 * 86400 * 1000),
   })));
@@ -138,6 +139,24 @@ t('approval flips access and is audit-shaped', async () => {
   // approval without audit fields is denied
   const other = env.authenticatedContext('editor2', { email: 'editor2@x.test' });
   await assertFails(setDoc(doc(owner.firestore(), 'admins/editor2'), { email: 'editor2@x.test', role: 'editor', pending: true, disabled: false, addedAt: serverTimestamp(), inviteCode: 'AbcdEfgh-99999999' }));
+});
+
+t('crafted public:true with a non-public status is denied', async () => {
+  await assertFails(setDoc(doc(owner.firestore(), 'catalogue/leak'), listing({ status: 'archived', public: true })));
+});
+
+t('crafted public:false with a public status is denied', async () => {
+  await assertFails(setDoc(doc(owner.firestore(), 'catalogue/hide'), listing({ status: 'available', public: false })));
+});
+
+t('unconstrained public query over a stale doc is denied', async () => {
+  await assertFails(getDocs(query(collection(anon.firestore(), 'catalogue'), where('public', '==', true))));
+});
+
+t('constrained query (public + visibleUntil) succeeds', async () => {
+  const snap = await assertSucceeds(getDocs(query(collection(anon.firestore(), 'catalogue'),
+    where('public', '==', true), where('visibleUntil', '>', new Date()))));
+  if (!(snap.size >= 1)) throw new Error('expected at least one visible listing, got ' + snap.size);
 });
 
 console.log('rules test batch: complete');

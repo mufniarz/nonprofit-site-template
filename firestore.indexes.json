@@ -4,7 +4,7 @@
       "collectionGroup": "catalogue",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "status", "order": "ASCENDING" },
+        { "fieldPath": "public", "order": "ASCENDING" },
         { "fieldPath": "visibleUntil", "order": "ASCENDING" }
       ]
     }
