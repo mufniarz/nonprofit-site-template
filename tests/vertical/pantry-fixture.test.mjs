@@ -15,12 +15,16 @@ await env.withSecurityRulesDisabled(async (ctx) => {
 const owner = env.authenticatedContext('owner1', { email: 'owner@x.test' });
 const anon = env.unauthenticatedContext();
 
+const PACK = JSON.parse(readFileSync('verticals/pantry/catalogue.json', 'utf8'));
+const isPublic = (status) => (PACK.statuses.find((s) => s.id === status) || {}).public === true;
+
 const listing = (overrides = {}) => {
   const lc = Timestamp.fromMillis(Date.now() - 60000);
+  const status = overrides.status || 'in_stock';
   return {
     title: 'Rice', subtitle: 'Staple', description: 'Sack of rice',
-    status: 'in_stock', photos: [], sortOrder: 1, featured: false,
-    public: true,
+    status, photos: [], sortOrder: 1, featured: false,
+    public: isPublic(status),
     lastConfirmedAt: lc, visibleUntil: Timestamp.fromMillis(lc.toMillis() + 45 * 86400 * 1000),
     updatedAt: serverTimestamp(),
     category: 'Grains', quantity: 50, unit: 'kg', pickupWindow: 'Sat 9-12', publicNotes: 'Bring your own bag',
