@@ -5,10 +5,9 @@ import {
   onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut,
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
 import {
-  doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, serverTimestamp, Timestamp,
+  doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, serverTimestamp, Timestamp, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
 import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-storage.js";
-import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-functions.js";
 import { PACK } from "./pack.js";
 import { escapeHtml } from "./catalogue.js";
 import { listingFormHtml, privateFormHtml, listingRowHtml } from "./admin-form.js";
@@ -20,7 +19,6 @@ const state = { user: null, adminDoc: null, view: "listings", items: [], private
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => document.querySelectorAll(sel);
 
-const callables = () => getFunctions(app, "asia-southeast1");
 const isAdmin = () => state.adminDoc && state.adminDoc.pending !== true && state.adminDoc.disabled !== true;
 const isOwner = () => isAdmin() && state.adminDoc.role === "owner";
 
@@ -64,8 +62,28 @@ function formValues(form) {
 function renderListings() {
   const list = $("[data-listing-list]");
   if (!list) return;
-  list.innerHTML = state.items.map((i) => listingRowHtml(PACK, i)).join("")
-    || `<p class="muted">${escapeHtml(PACK.emptyState?.title || "No listings yet.")}</p>`;
+  const active = state.items.filter((i) => i.status !== "archived");
+  const archived = state.items.filter((i) => i.status === "archived");
+  const rows = (arr) => arr.map((i) => listingRowHtml(PACK, i)).join("");
+  const empty = `<p class="muted">${escapeHtml(PACK.emptyState?.title || "No listings yet.")}</p>`;
+  list.innerHTML =
+    `<div class="menu-admin" data-listing-active>${rows(active) || empty}</div>` +
+    (archived.length
+      ? `<h2 class="archived-heading">Archived</h2><div class="menu-admin" data-listing-archived-list>${rows(archived)}</div>`
+      : "");
+}
+
+async function reorderListings(draggedId, targetId) {
+  if (!draggedId || draggedId === targetId) return;
+  const items = [...state.items];
+  const from = items.findIndex((i) => i.id === draggedId);
+  const to = items.findIndex((i) => i.id === targetId);
+  if (from < 0 || to < 0) return;
+  const [moved] = items.splice(from, 1);
+  items.splice(to, 0, moved);
+  const batch = writeBatch(db);
+  items.forEach((item, index) => batch.update(doc(db, "catalogue", item.id), { sortOrder: (index + 1) * 10 }));
+  await batch.commit();
 }
 
 function openListingModal(id) {
@@ -191,9 +209,10 @@ async function addEditor(event) {
   const btn = form.querySelector('button[type="submit"]');
   if (btn) btn.disabled = true;
   try {
-    const fn = httpsCallable(callables(), "addAdmin");
-    await fn({ email });
-    if (status) { status.textContent = `Added ${email}. A set-password email was sent.`; status.hidden = false; status.classList.remove("error"); status.classList.add("ok"); }
+    await setDoc(doc(collection(db, "adminRequests")), {
+      email, requestedBy: state.user.uid, createdAt: serverTimestamp(),
+    });
+    if (status) { status.textContent = `Added ${email}. A set-password email is on its way.`; status.hidden = false; status.classList.remove("error"); status.classList.add("ok"); }
     form.reset();
   } catch (err) {
     if (status) { status.textContent = "Could not add: " + (err && err.message ? err.message : "unknown error"); status.hidden = false; status.classList.add("error"); }
@@ -265,6 +284,36 @@ function start() {
   document.addEventListener("change", (event) => {
     const input = event.target.closest("[data-listing-photo-upload]");
     if (input) uploadListingPhoto(input);
+  });
+  const listEl = $("[data-listing-list]");
+  let draggingId = null;
+  listEl?.addEventListener("dragstart", (event) => {
+    const handle = event.target.closest("[data-drag-handle]");
+    if (!handle) return;
+    draggingId = handle.getAttribute("data-drag-handle");
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", draggingId);
+  });
+  listEl?.addEventListener("dragover", (event) => {
+    const row = event.target.closest(".menu-row");
+    if (!row) return;
+    event.preventDefault();
+    row.classList.add("drag-over");
+  });
+  listEl?.addEventListener("dragleave", (event) => {
+    event.target.closest(".menu-row")?.classList.remove("drag-over");
+  });
+  listEl?.addEventListener("drop", async (event) => {
+    const row = event.target.closest(".menu-row");
+    if (!row) return;
+    event.preventDefault();
+    row.classList.remove("drag-over");
+    try { await reorderListings(draggingId, row.getAttribute("data-id")); } catch (err) { alert("Could not reorder: " + (err && err.message ? err.message : "error")); }
+    draggingId = null;
+  });
+  listEl?.addEventListener("dragend", () => {
+    draggingId = null;
+    listEl.querySelectorAll(".drag-over").forEach((row) => row.classList.remove("drag-over"));
   });
   $$("[data-admin-signout]").forEach((el) => el.addEventListener("click", () => signOut(auth)));
   $$("[data-admin-tab]").forEach((el) => el.addEventListener("click", () => setView(el.getAttribute("data-admin-tab"))));

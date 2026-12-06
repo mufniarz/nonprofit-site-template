@@ -47,7 +47,8 @@ service cloud.firestore {
       allow list: if
         (resource.data.public == true)
         || (request.auth != null && isActiveAdmin());
-      allow create, update: if isActiveAdmin() && validListing();
+      allow create: if isActiveAdmin() && validListing();
+      allow update: if isActiveAdmin() && (validListing() || validReorder());
       allow delete: if isActiveAdmin();
     }
     function validListing() {
@@ -85,6 +86,41 @@ service cloud.firestore {
         && request.resource.data.photoConsent is list
         && request.resource.data.photoConsent.size() <= 6;
       allow delete: if isActiveAdmin();
+    }
+
+    // Drag-to-reorder writes only sortOrder; everything else must stay untouched.
+    function validReorder() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sortOrder'])
+        && request.resource.data.sortOrder is number;
+    }
+
+    // Public contact form: anon create; the onMessageCreated trigger emails the org.
+    match /messages/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['name','email','message','createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
+        && request.resource.data.email is string
+        && request.resource.data.email.size() > 0 && request.resource.data.email.size() <= 120
+        && request.resource.data.email.matches('.*@.*')
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 2000
+        && request.resource.data.createdAt == request.time;
+      allow read: if isActiveAdmin();
+      allow update, delete: if false;
+    }
+
+    // Owner asks to add an editor; the onAdminRequestCreated trigger creates the
+    // auth user, writes admins/{uid}, emails the invite, then deletes the request.
+    match /adminRequests/{id} {
+      allow create: if isOwner()
+        && request.resource.data.keys().hasOnly(['email','requestedBy','createdAt'])
+        && request.resource.data.email is string
+        && request.resource.data.email.size() > 0 && request.resource.data.email.size() <= 254
+        && request.resource.data.email.matches('.*@.*')
+        && request.resource.data.requestedBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow read: if isActiveAdmin();
+      allow update, delete: if false;
     }
 
     match /admins/{uid} {

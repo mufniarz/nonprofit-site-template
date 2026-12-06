@@ -61,7 +61,7 @@ export function listingRowHtml(pack, item) {
   const vis = item.public === true ? 'public' : 'hidden';
   return [
     `<div class="menu-row" data-id="${escapeHtml(item.id)}">`,
-    `  <span class="drag-handle" aria-hidden="true">⠿</span>`,
+    `  <span class="drag-handle" draggable="true" data-drag-handle="${escapeHtml(item.id)}" title="Drag to reorder" aria-hidden="true">⠿</span>`,
     `  <div class="menu-media">${photo
       ? `<img class="menu-thumb" src="${escapeHtml(photo.url)}" alt="" loading="lazy" />`
       : `<div class="menu-thumb menu-thumb--empty" aria-hidden="true">${escapeHtml(initial)}</div>`}</div>`,

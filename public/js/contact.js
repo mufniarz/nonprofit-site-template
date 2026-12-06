@@ -1,6 +1,6 @@
 import { bootShell } from "./site.js";
-import { app } from "./firebase-init.js";
-import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-functions.js";
+import { db } from "./firebase-init.js";
+import { collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
 
 export async function bootContact() {
   const site = await bootShell();
@@ -8,9 +8,6 @@ export async function bootContact() {
   const form = document.querySelector("[data-contact-form]");
   if (!form) return;
   const statusEl = document.querySelector("[data-contact-status]");
-  const to = (site.email) || "marcin.ufniarz@savvyworker.com";
-  const send = httpsCallable(getFunctions(app, "asia-southeast1"), "sendContact");
-
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const d = new FormData(form);
@@ -27,15 +24,11 @@ export async function bootContact() {
     const btn = form.querySelector('button[type="submit"]');
     if (btn) btn.disabled = true;
     try {
-      await send({ name, email, message });
+      await addDoc(collection(db, "messages"), { name, email, message, createdAt: serverTimestamp() });
       form.reset();
       setStatus("Thanks — your message has been sent.", true);
     } catch (err) {
-      // Fallback: open the visitor's mail app if the server is unavailable.
-      setStatus("Opening your email app as a fallback…", null);
-      const subject = encodeURIComponent(`Website inquiry — ${name || "visitor"}`);
-      const body = encodeURIComponent(`${message}\n\n— ${name}${email ? ` (${email})` : ""}`);
-      window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+      setStatus("Could not send: " + (err && err.message ? err.message : "try again."), false);
     } finally {
       if (btn) btn.disabled = false;
     }
