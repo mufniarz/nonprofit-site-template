@@ -1,13 +1,15 @@
 "use strict";
-const admin = require("firebase-admin");
+const { initializeApp } = require("firebase-admin/app");
+const { getFirestore, FieldValue } = require("firebase-admin/firestore");
+const { getAuth } = require("firebase-admin/auth");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const nodemailer = require("nodemailer");
 const crypto = require("crypto");
 const { renderEmail, fromHeader } = require("./emails");
 
-admin.initializeApp();
-const db = admin.firestore();
-const adminAuth = admin.auth();
+initializeApp();
+const db = getFirestore();
+const adminAuth = getAuth();
 
 const REGION = process.env.FUNCTIONS_REGION || "asia-southeast1";
 const ALLOWED_ORIGINS = true; // demo: any origin; tighten per tenant
@@ -99,7 +101,7 @@ exports.addAdmin = onCall({ region: REGION, cors: ALLOWED_ORIGINS }, async (requ
 
   await db.doc(`admins/${user.uid}`).set({
     email, role, pending: false, disabled: false,
-    addedAt: admin.firestore.FieldValue.serverTimestamp(), addedBy: caller.uid,
+    addedAt: FieldValue.serverTimestamp(), addedBy: caller.uid,
   }, { merge: true });
 
   const site = (await db.doc("config/site").get()).data() || {};

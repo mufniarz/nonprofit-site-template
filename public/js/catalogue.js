@@ -96,10 +96,15 @@ if (typeof document !== "undefined") {
       render();
     });
 
-    const q = query(collection(db, "catalogue"), where("public", "==", true), where("visibleUntil", ">", new Date()));
+    const q = query(collection(db, "catalogue"), where("public", "==", true));
     onSnapshot(q, (snap) => {
+      const now = Date.now();
       state.items = snap.docs
         .map((d) => ({ id: d.id, ...d.data() }))
+        .filter((it) => {
+          const until = it.visibleUntil;
+          return until && typeof until.toMillis === "function" && until.toMillis() > now;
+        })
         .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
       render();
     }, () => {

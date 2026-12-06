@@ -37,8 +37,15 @@ service cloud.firestore {
     }
 
     match /catalogue/{id} {
-      allow read: if
+      // Direct document reads keep the 45-day staleness gate. List queries cannot
+      // express a request.time bound in Firestore (production query analysis rejects
+      // it), so the public list is gated on `public` and the client filters
+      // visibleUntil; an hourly archive function flips stale items to public:false.
+      allow get: if
         (resource.data.public == true && resource.data.visibleUntil > request.time)
+        || (request.auth != null && isActiveAdmin());
+      allow list: if
+        (resource.data.public == true)
         || (request.auth != null && isActiveAdmin());
       allow create, update: if isActiveAdmin() && validListing();
       allow delete: if isActiveAdmin();
