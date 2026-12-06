@@ -277,7 +277,12 @@ function wireData() {
     state.privateDocs = new Map(snap.docs.map((d) => [d.id, d.data()]));
     renderListings();
   });
-  onSnapshot(doc(db, "config/site"), (snap) => { state.site = snap.exists() ? snap.data() : {}; renderSettings(); });
+  onSnapshot(doc(db, "config/site"), (snap) => {
+    state.site = snap.exists() ? snap.data() : {};
+    const brand = document.querySelector(".site-header .brand[data-site-name]");
+    if (brand && state.site.name) brand.textContent = state.site.name;
+    renderSettings();
+  });
   onSnapshot(collection(db, "admins"), (snap) => { state.admins = snap.docs.map((d) => ({ id: d.id, ...d.data() })); renderAdmins(); });
 }
 
