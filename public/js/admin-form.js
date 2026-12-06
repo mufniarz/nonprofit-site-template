@@ -5,24 +5,25 @@ export function fieldInputHtml(field, value = '') {
   const v = value ?? '';
   const id = `f-${field.key}`;
   const req = field.required !== false ? ' <span class="req" aria-hidden="true">*</span>' : '';
-  const label = `<label for="${id}">${escapeHtml(field.label)}${req}</label>`;
+  const head = `${escapeHtml(field.label)}${req}`;
+  const wrap = (control) => `<label for="${id}">${head}${control}</label>`;
   switch (field.type) {
     case 'textarea':
-      return `${label}<textarea id="${id}" name="${field.key}" maxlength="${field.maxLength || 500}">${escapeHtml(v)}</textarea>`;
+      return wrap(`<textarea id="${id}" name="${field.key}" maxlength="${field.maxLength || 500}">${escapeHtml(v)}</textarea>`);
     case 'select': {
       const opts = (field.options || [])
         .map((o) => `<option value="${escapeHtml(o)}"${o === v ? ' selected' : ''}>${escapeHtml(o)}</option>`)
         .join('');
-      return `${label}<select id="${id}" name="${field.key}">${opts}</select>`;
+      return wrap(`<select id="${id}" name="${field.key}">${opts}</select>`);
     }
     case 'number':
-      return `${label}<input type="number" id="${id}" name="${field.key}" value="${escapeHtml(v)}" />`;
+      return wrap(`<input type="number" id="${id}" name="${field.key}" value="${escapeHtml(v)}" />`);
     case 'date':
-      return `${label}<input type="date" id="${id}" name="${field.key}" value="${escapeHtml(v)}" />`;
+      return wrap(`<input type="date" id="${id}" name="${field.key}" value="${escapeHtml(v)}" />`);
     case 'boolean':
-      return `<label class="inline">${label}<input type="checkbox" id="${id}" name="${field.key}"${v ? ' checked' : ''} /></label>`;
+      return `<label class="inline-check"><input type="checkbox" id="${id}" name="${field.key}"${v ? ' checked' : ''} /> ${head}</label>`;
     default:
-      return `${label}<input type="text" id="${id}" name="${field.key}" maxlength="${field.maxLength || 120}" value="${escapeHtml(v)}" />`;
+      return wrap(`<input type="text" id="${id}" name="${field.key}" maxlength="${field.maxLength || 120}" value="${escapeHtml(v)}" />`);
   }
 }
 
@@ -54,11 +55,9 @@ export function listingRowHtml(pack, item) {
   const photos = Array.isArray(item.photos) ? item.photos.filter((p) => p && p.url) : [];
   const photo = photos[0];
   const initial = String(item.title || "?").trim().charAt(0).toUpperCase() || "?";
-  const metaParts = [];
-  if (item.species) metaParts.push(item.species);
-  if (item.breed) metaParts.push(item.breed);
-  if (item.ageText) metaParts.push(item.ageText);
-  const meta = metaParts.join(' · ');
+  const sub = pack.card && pack.card.subtitleField ? item[pack.card.subtitleField] : '';
+  const metaParts = [item.species, sub, item.ageText].filter(Boolean);
+  const meta = [...new Set(metaParts)].join(' · ');
   const vis = item.public === true ? 'public' : 'hidden';
   return [
     `<div class="menu-row" data-id="${escapeHtml(item.id)}">`,
