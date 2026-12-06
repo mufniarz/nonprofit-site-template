@@ -3,6 +3,7 @@ const { initializeApp } = require("firebase-admin/app");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { getAuth } = require("firebase-admin/auth");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
+const { onSchedule } = require("firebase-functions/v2/scheduler");
 const nodemailer = require("nodemailer");
 const crypto = require("crypto");
 const { renderEmail, fromHeader } = require("./emails");
@@ -125,4 +126,29 @@ exports.addAdmin = onCall({ region: REGION, cors: ALLOWED_ORIGINS }, async (requ
     text, html,
   });
   return { ok: true, uid: user.uid, role };
+});
+
+/**
+ * Hourly: flip stale listings to public:false + archived. This closes the
+ * list-path window (list queries are public-gated because Firestore cannot
+ * express a request.time bound in a production query) so once an item is
+ * past visibleUntil it stops appearing in public lists.
+ */
+exports.archiveStale = onSchedule({ region: REGION, schedule: "every 60 minutes" }, async () => {
+  const now = FieldValue.serverTimestamp();
+  // Two equality/range reads to stay within a simple query shape.
+  const stale = await db.collection("catalogue").where("public", "==", true).get();
+  const tsNow = Date.now();
+  const batch = db.batch();
+  let n = 0;
+  stale.docs.forEach((d) => {
+    const until = d.get("visibleUntil");
+    const ms = until && typeof until.toMillis === "function" ? until.toMillis() : 0;
+    if (ms > 0 && ms <= tsNow) {
+      batch.update(d.ref, { public: false, status: "archived", updatedAt: now });
+      n += 1;
+    }
+  });
+  if (n > 0) await batch.commit();
+  console.log(`archiveStale: archived ${n} of ${stale.size} public listings`);
 });
