@@ -41,7 +41,7 @@ function setView(view) {
     el.classList.toggle("active", on);
     el.setAttribute("aria-selected", on ? "true" : "false");
   });
-  $$("[data-owner-only]").forEach((el) => { el.hidden = !isOwner(); });
+  $$("[data-owner-only]").forEach((el) => { if (!el.hasAttribute("data-admin-view")) el.hidden = !isOwner(); });
 }
 
 function generateCode() {
@@ -62,27 +62,33 @@ function formValues(form) {
 }
 
 function renderListings() {
-  const form = $("[data-listing-form]");
   const list = $("[data-listing-list]");
-  if (!form || !list) return;
-  const editing = state.editingId != null;
-  form.hidden = !editing;
-  list.hidden = editing;
-  $("[data-listing-new-row]").hidden = editing;
-  if (editing) {
-    const item = state.items.find((i) => i.id === state.editingId) || {};
-    const priv = state.privateDocs.get(state.editingId) || {};
-    $("[data-listing-form-title]").textContent = item.id ? "Edit listing" : "New listing";
-    $("[data-listing-fields]").innerHTML = listingFormHtml(PACK, item);
-    $("[data-listing-private-fields]").innerHTML = privateFormHtml(PACK, priv) +
-      `<label class="inline"><input type="checkbox" name="photosContainPeople"${priv.photosContainPeople ? " checked" : ""} /> Photos contain identifiable people</label>`;
-    $("[data-listing-consent]").hidden = !priv.photosContainPeople;
-    $("[data-listing-consent]").textContent = priv.photosContainPeople
-      ? "Consent is required for each photo of a person (recorded in the private notes)." : "";
-  } else {
-    list.innerHTML = state.items.map((i) => listingRowHtml(PACK, i)).join("")
-      || `<p class="muted">${escapeHtml(PACK.emptyState?.title || "No listings yet.")}</p>`;
-  }
+  if (!list) return;
+  list.innerHTML = state.items.map((i) => listingRowHtml(PACK, i)).join("")
+    || `<p class="muted">${escapeHtml(PACK.emptyState?.title || "No listings yet.")}</p>`;
+}
+
+function openListingModal(id) {
+  const modal = $("[data-listing-modal]");
+  const form = $("[data-listing-form]");
+  if (!modal || !form) return;
+  state.editingId = id || null;
+  const item = id ? (state.items.find((i) => i.id === id) || {}) : {};
+  const priv = id ? (state.privateDocs.get(id) || {}) : {};
+  $("[data-listing-form-title]").textContent = id ? "Edit listing" : "New listing";
+  $("[data-listing-fields]").innerHTML = listingFormHtml(PACK, item);
+  $("[data-listing-private-fields]").innerHTML = privateFormHtml(PACK, priv) +
+    `<label class="inline"><input type="checkbox" name="photosContainPeople"${priv.photosContainPeople ? " checked" : ""} /> Photos contain identifiable people</label>`;
+  $("[data-listing-consent]").hidden = !priv.photosContainPeople;
+  $("[data-listing-consent]").textContent = priv.photosContainPeople
+    ? "Consent is required for each photo of a person (recorded in the private notes)." : "";
+  if (!modal.open) modal.showModal();
+}
+
+function closeListingModal() {
+  const modal = $("[data-listing-modal]");
+  if (modal && modal.open) modal.close();
+  state.editingId = null;
 }
 
 async function saveListing(event) {
@@ -97,6 +103,7 @@ async function saveListing(event) {
   await setDoc(ref, payload);
   await setDoc(doc(db, "catalogue_private", ref.id), priv);
   state.editingId = null;
+  closeListingModal();
   renderListings();
 }
 
@@ -236,13 +243,14 @@ function start() {
   });
   $$("[data-admin-signout]").forEach((el) => el.addEventListener("click", () => signOut(auth)));
   $$("[data-admin-tab]").forEach((el) => el.addEventListener("click", () => setView(el.getAttribute("data-admin-tab"))));
-  $("[data-listing-new]")?.addEventListener("click", () => { state.editingId = null; renderListings(); });
+  $("[data-listing-new]")?.addEventListener("click", () => openListingModal(null));
   $("[data-listing-form]")?.addEventListener("submit", saveListing);
-  $("[data-listing-cancel]")?.addEventListener("click", () => { state.editingId = null; renderListings(); });
+  $("[data-listing-cancel]")?.addEventListener("click", closeListingModal);
+  $("[data-listing-modal]")?.addEventListener("close", closeListingModal);
   $("[data-listing-list]")?.addEventListener("click", (event) => {
     const edit = event.target.closest("[data-edit]");
     const del = event.target.closest("[data-delete]");
-    if (edit) { state.editingId = edit.getAttribute("data-edit"); renderListings(); }
+    if (edit) openListingModal(edit.getAttribute("data-edit"));
     if (del) deleteListing(del.getAttribute("data-delete"));
   });
   $("[data-settings-form]")?.addEventListener("submit", saveSettings);

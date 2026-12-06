@@ -75,18 +75,11 @@
       </div>
 
       <section class="admin-view" data-admin-view="listings" role="tabpanel">
-        <div data-listing-new-row><button type="button" class="btn" data-listing-new>Add listing</button></div>
-        <form data-listing-form class="card" hidden>
-          <h2 data-listing-form-title>New listing</h2>
-          <div class="form-grid" data-listing-fields></div>
-          <fieldset><legend>Private (admin only)</legend><div class="form-grid" data-listing-private-fields></div></fieldset>
-          <p class="small muted" data-listing-consent hidden></p>
-          <div class="actions">
-            <button type="submit" class="btn">Save</button>
-            <button type="button" class="btn ghost" data-listing-cancel>Cancel</button>
-          </div>
-        </form>
-        <div data-listing-list class="listing-list"></div>
+        <div class="admin-controls__head">
+          <h2>Listings</h2>
+          <button type="button" class="btn" data-listing-new>Add listing</button>
+        </div>
+        <div data-listing-list class="menu-admin"></div>
       </section>
 
       <section class="admin-view" data-admin-view="settings" role="tabpanel" data-owner-only hidden>
@@ -109,6 +102,19 @@
         <div data-admins-list class="listing-list"></div>
       </section>
     </section>
+
+    <dialog class="modal modal--wide" data-listing-modal>
+      <form class="modal__panel" data-listing-form>
+        <h2 data-listing-form-title>New listing</h2>
+        <div class="form-grid" data-listing-fields></div>
+        <fieldset><legend>Private (admin only)</legend><div class="form-grid" data-listing-private-fields></div></fieldset>
+        <p class="small muted" data-listing-consent hidden></p>
+        <div class="modal__actions">
+          <button type="button" class="btn ghost" data-listing-cancel>Cancel</button>
+          <button type="submit" class="btn">Save listing</button>
+        </div>
+      </form>
+    </dialog>
   </main>
 
   <script type="module">

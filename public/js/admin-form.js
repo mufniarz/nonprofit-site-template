@@ -51,14 +51,28 @@ export function privateFormHtml(pack, priv = {}) {
 
 export function listingRowHtml(pack, item) {
   const badge = pack.statuses.find((s) => s.id === item.status);
-  const subtitle = pack.card?.subtitleField ? item[pack.card.subtitleField] : '';
+  const photos = Array.isArray(item.photos) ? item.photos.filter((p) => p && p.url) : [];
+  const photo = photos[0];
+  const initial = String(item.title || "?").trim().charAt(0).toUpperCase() || "?";
+  const metaParts = [];
+  if (item.species) metaParts.push(item.species);
+  if (item.breed) metaParts.push(item.breed);
+  if (item.ageText) metaParts.push(item.ageText);
+  const meta = metaParts.join(' · ');
+  const vis = item.public === true ? 'public' : 'hidden';
   return [
-    `<div class="listing-row" data-id="${escapeHtml(item.id)}">`,
-    `  <span class="listing-row__badge">${escapeHtml(badge ? badge.label : item.status)}</span>`,
-    `  <span class="listing-row__title">${escapeHtml(item.title)}</span>`,
-    subtitle ? `  <span class="listing-row__subtitle">${escapeHtml(subtitle)}</span>` : '',
-    `  <button type="button" data-edit="${escapeHtml(item.id)}">Edit</button>`,
-    `  <button type="button" data-delete="${escapeHtml(item.id)}" class="danger-text">Delete</button>`,
+    `<div class="menu-row" data-id="${escapeHtml(item.id)}">`,
+    `  <span class="drag-handle" aria-hidden="true">⠿</span>`,
+    `  <div class="menu-media">${photo
+      ? `<img class="menu-thumb" src="${escapeHtml(photo.url)}" alt="" loading="lazy" />`
+      : `<div class="menu-thumb menu-thumb--empty" aria-hidden="true">${escapeHtml(initial)}</div>`}</div>`,
+    `  <div class="menu-identity"><div class="name">${escapeHtml(item.title)}</div>${meta ? `<div class="menu-row__meta">${escapeHtml(meta)}</div>` : ''}</div>`,
+    `  <span class="pill">${escapeHtml(badge ? badge.label : item.status)}</span>`,
+    `  <span class="menu-row__meta">${vis}</span>`,
+    `  <div class="menu-row__actions">`,
+    `    <button type="button" class="btn ghost small" data-edit="${escapeHtml(item.id)}">Edit</button>`,
+    `    <button type="button" class="btn ghost small danger-text" data-delete="${escapeHtml(item.id)}">Delete</button>`,
+    `  </div>`,
     `</div>`,
   ].filter(Boolean).join('\n');
 }
