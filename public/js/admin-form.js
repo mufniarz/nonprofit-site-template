@@ -46,7 +46,7 @@ export function listingFormHtml(pack, item = {}) {
 
 export function privateFormHtml(pack, priv = {}) {
   return (pack.privateFields || [])
-    .map((f) => fieldInputHtml(f, priv[f.key]))
+    .map((f) => fieldInputHtml({ ...f, required: false }, priv[f.key]))
     .join('\n');
 }
 

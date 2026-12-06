@@ -5,7 +5,7 @@ import {
   onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut,
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js";
 import {
-  doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, serverTimestamp,
+  doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, serverTimestamp, Timestamp,
 } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js";
 import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-storage.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-functions.js";
@@ -82,6 +82,7 @@ function openListingModal(id) {
   $("[data-listing-consent]").hidden = !priv.photosContainPeople;
   $("[data-listing-consent]").textContent = priv.photosContainPeople
     ? "Consent is required for each photo of a person (recorded in the private notes)." : "";
+  clearFormErrors();
   if (!modal.open) modal.showModal();
 }
 
@@ -91,20 +92,44 @@ function closeListingModal() {
   state.editingId = null;
 }
 
+function showFormErrors(errors) {
+  const box = $("[data-form-errors]");
+  if (!box) return;
+  box.innerHTML = errors.map((e) => `<li>${escapeHtml(e)}</li>`).join("");
+  box.hidden = false;
+}
+
+function clearFormErrors() {
+  const box = $("[data-form-errors]");
+  if (box) { box.innerHTML = ""; box.hidden = true; }
+}
+
 async function saveListing(event) {
   event.preventDefault();
   const values = formValues(event.target);
   const errors = validateListing(PACK, values);
-  if (errors.length) { alert(errors.join("\n")); return; }
-  const payload = buildListingPayload(PACK, values);
-  payload.updatedAt = serverTimestamp();
-  const priv = buildPrivatePayload(PACK, values, state.privateDocs.get(state.editingId) || {});
-  const ref = state.editingId ? doc(db, "catalogue", state.editingId) : doc(collection(db, "catalogue"));
-  await setDoc(ref, payload);
-  await setDoc(doc(db, "catalogue_private", ref.id), priv);
-  state.editingId = null;
-  closeListingModal();
-  renderListings();
+  if (errors.length) { showFormErrors(errors); return; }
+  clearFormErrors();
+  const btn = event.target.querySelector('button[type="submit"]');
+  if (btn) btn.disabled = true;
+  try {
+    const payload = buildListingPayload(PACK, values);
+    // rules require timestamps, not integer ms
+    payload.lastConfirmedAt = Timestamp.fromMillis(payload.lastConfirmedAt);
+    payload.visibleUntil = Timestamp.fromMillis(payload.visibleUntil);
+    payload.updatedAt = serverTimestamp();
+    const priv = buildPrivatePayload(PACK, values, state.privateDocs.get(state.editingId) || {});
+    const ref = state.editingId ? doc(db, "catalogue", state.editingId) : doc(collection(db, "catalogue"));
+    await setDoc(ref, payload);
+    await setDoc(doc(db, "catalogue_private", ref.id), priv);
+    state.editingId = null;
+    closeListingModal();
+    renderListings();
+  } catch (err) {
+    showFormErrors(["Could not save: " + (err && err.message ? err.message : "unknown error")]);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
 async function deleteListing(id) {
