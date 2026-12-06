@@ -6,7 +6,7 @@
   "schemaType": "AnimalShelter",
   "phone": null,
   "whatsapp": null,
-  "email": null,
+  "email": "demo@savvyworker.com",
   "address": {
     "street": "12 Rizal Boulevard",
     "city": "Dumaguete",
@@ -19,13 +19,32 @@
   "locale": "en-PH",
   "currency": "PHP",
   "hours": {
-    "mon": { "open": "08:00", "close": "17:00" },
-    "tue": { "open": "08:00", "close": "17:00" },
-    "wed": { "open": "08:00", "close": "17:00" },
-    "thu": { "open": "08:00", "close": "17:00" },
-    "fri": { "open": "08:00", "close": "17:00" },
-    "sat": { "closed": true },
-    "sun": { "closed": true }
+    "mon": {
+      "open": "08:00",
+      "close": "17:00"
+    },
+    "tue": {
+      "open": "08:00",
+      "close": "17:00"
+    },
+    "wed": {
+      "open": "08:00",
+      "close": "17:00"
+    },
+    "thu": {
+      "open": "08:00",
+      "close": "17:00"
+    },
+    "fri": {
+      "open": "08:00",
+      "close": "17:00"
+    },
+    "sat": {
+      "closed": true
+    },
+    "sun": {
+      "closed": true
+    }
   },
   "social": {}
 }
